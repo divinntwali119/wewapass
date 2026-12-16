@@ -518,3 +518,65 @@ textarea.champ { height: auto; min-height: 5rem; padding-block: .5rem; }
 .app-accueil-bas .btn-principal, .app-accueil-bas .btn-secondaire { height: 2.75rem; font-size: 1rem; border-radius: .75rem; }
 .app-accueil-roles a { height: 2.4rem; font-size: .9286rem; border-radius: .6rem; }
 .marque-entete a, .entete a.inline-flex { font-size: 1.15rem; }
+
+
+/* ---------- Contrôles de formulaire maison : liste déroulante, calendrier, interrupteur, fichier ---------- */
+.sel-natif { position: absolute; left: 0; bottom: 0; width: 100%; height: 0; opacity: 0; pointer-events: none; }
+.sel { display: flex; width: 100%; height: 2.25rem; align-items: center; justify-content: space-between; gap: .5rem; padding-inline: .7rem; border: 1px solid transparent; border-radius: .5rem;
+  background: rgb(var(--subtle)); color: rgb(var(--fg)); font-size: .9286rem; text-align: left; transition: background-color .15s, border-color .15s; touch-action: manipulation; }
+.sel:hover { background: rgb(var(--fg) / .08); }
+.sel:focus-visible, .sel[aria-expanded='true'] { border-color: rgb(var(--fg)); background: rgb(var(--surface)); outline: none; }
+.sel:disabled { opacity: .5; }
+.sel svg { flex: none; width: 1rem; height: 1rem; color: rgb(var(--muted)); stroke-width: 1.5; }
+.sel-texte { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sel-vide { color: rgb(var(--muted)); }
+@media (pointer: coarse) { .sel { height: 2.5rem; } }
+
+.sel-fond { position: fixed; inset: 0; z-index: 2000; background: rgb(0 0 0 / .45); animation: sel-fond .18s ease-out; }
+.sel-feuille { position: fixed; inset: auto 0 0 0; z-index: 2001; max-height: 75dvh; overflow-y: auto; overscroll-behavior: contain;
+  padding: .5rem .5rem calc(.75rem + env(safe-area-inset-bottom)); border-radius: 1.1rem 1.1rem 0 0; background: rgb(var(--surface)); animation: sel-monte .2s ease-out; }
+.sel-feuille::before { content: ''; display: block; width: 2.25rem; height: .25rem; margin: .1rem auto .4rem; border-radius: 999px; background: rgb(var(--fg) / .18); }
+.sel-titre { padding: .35rem .75rem .5rem; font-size: .8571rem; font-weight: 600; color: rgb(var(--muted)); }
+.sel-menu { position: fixed; z-index: 2001; overflow-y: auto; padding: .25rem; border-radius: .7rem; background: rgb(var(--surface)); box-shadow: 0 10px 36px rgb(0 0 0 / .22), 0 0 0 1px rgb(var(--fg) / .06); animation: sel-fond .12s ease-out; }
+.sel-liste { display: grid; gap: .1rem; }
+.sel-option { display: flex; width: 100%; min-height: 2.25rem; align-items: center; justify-content: space-between; gap: .75rem; padding: 0 .7rem; border-radius: .5rem;
+  font-size: .9286rem; text-align: left; color: rgb(var(--fg)); }
+.sel-option:hover, .sel-option:focus-visible { background: rgb(var(--subtle)); outline: none; }
+.sel-option[aria-selected='true'] { font-weight: 700; }
+.sel-option:disabled { opacity: .4; }
+.sel-option svg { flex: none; width: 1rem; height: 1rem; stroke-width: 1.5; }
+@media (max-width: 639px) { .sel-option { min-height: 2.9rem; font-size: 1rem; padding-inline: .8rem; } }
+.sel-bloque, .sel-bloque body { overflow: hidden; }
+@keyframes sel-fond { from { opacity: 0; } }
+@keyframes sel-monte { from { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) { .sel-fond, .sel-feuille, .sel-menu { animation: none; } }
+
+/* Calendrier. */
+.cal { padding: .25rem .35rem .35rem; }
+.cal-tete { display: flex; align-items: center; justify-content: space-between; padding: .2rem 0 .5rem; }
+.cal-tete b { font-size: .9286rem; font-weight: 700; }
+.cal-nav { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: .5rem; color: rgb(var(--fg)); }
+.cal-nav:hover { background: rgb(var(--subtle)); }
+.cal-nav svg { width: 1.1rem; height: 1.1rem; stroke-width: 1.5; }
+.cal-semaine, .cal-grille { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .1rem; }
+.cal-semaine span { padding: .25rem 0; text-align: center; font-size: .7143rem; font-weight: 600; color: rgb(var(--muted)); }
+.cal-jour { display: grid; place-items: center; height: 2.2rem; border-radius: .5rem; font-size: .9286rem; font-variant-numeric: tabular-nums; color: rgb(var(--fg)); }
+.cal-jour:hover:not(:disabled) { background: rgb(var(--subtle)); }
+.cal-jour:disabled { opacity: .3; }
+.cal-ajd { font-weight: 800; }
+.cal-choisi, .cal-choisi:hover { background: rgb(var(--fg)) !important; color: rgb(var(--page)); font-weight: 700; }
+.cal-pied { display: flex; justify-content: space-between; padding-top: .5rem; }
+.cal-lien { padding: .4rem .6rem; border-radius: .5rem; font-size: .8571rem; font-weight: 600; color: rgb(var(--muted)); }
+.cal-lien:hover { background: rgb(var(--subtle)); color: rgb(var(--fg)); }
+@media (max-width: 639px) { .cal-jour { height: 2.6rem; } .cal-nav { width: 2.5rem; height: 2.5rem; } }
+
+/* Interrupteur à la place de la case à cocher du système. */
+input[type='checkbox'] { appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 2rem; height: 1.15rem; margin: 0; border-radius: 999px; background: rgb(var(--fg) / .22); cursor: pointer; transition: background-color .15s; }
+input[type='checkbox']::before { content: ''; position: absolute; top: .15rem; left: .15rem; width: .85rem; height: .85rem; border-radius: 50%; background: rgb(var(--surface)); transition: transform .15s; }
+input[type='checkbox']:checked { background: rgb(var(--fg)); }
+input[type='checkbox']:checked::before { transform: translateX(.85rem); background: rgb(var(--page)); }
+input[type='checkbox']:focus-visible { outline: 2px solid rgb(var(--fg)); outline-offset: 2px; }
+
+/* Champ fichier : le bouton du système prend notre style. */
+input[type='file'].champ { padding: .3rem .4rem; font-size: .9286rem; color: rgb(var(--muted)); }
+input[type='file'].champ::file-selector-button { height: 1.7rem; margin-right: .7rem; padding: 0 .75rem; border: 0; border-radius: .4rem; background: rgb(var(--fg)); color: rgb(var(--page)); font: 600 .8571rem Inter, system-ui, sans-serif; cursor: pointer; }

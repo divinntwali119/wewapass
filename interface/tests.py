@@ -546,3 +546,12 @@ class Notifications(Base):
             self.assertEqual(self.client.get(reverse('notifications')).status_code, 200)
         self.client.logout()
         self.assertEqual(self.client.get(reverse('notifications')).status_code, 302)
+
+
+class ControlesMaison(Base):
+    def test_toutes_les_pages_chargent_les_controles_aux_couleurs_de_l_app(self):
+        # Listes déroulantes et calendriers du système sont remplacés par controles.js, sur le site comme dans l'application.
+        self.assertContains(self.client.get(reverse('inscription')), 'js/controles.js')
+        self.entrer('gestionnaire')
+        for nom in ('tableau', 'engins', 'carte', 'nouvel_agent'):
+            self.assertContains(self.client.get(reverse(nom)), 'js/controles.js')
