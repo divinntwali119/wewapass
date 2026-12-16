@@ -1,8 +1,9 @@
 # Déploiement sur Render avec Docker (Dockerfile à la racine) et une base PostgreSQL.
-# Les données (comptes, engins, documents, contrôles) sont dans PostgreSQL et survivent aux redémarrages.
+# Base vide : MODE_DEMO=0, pas de données fictives. Le premier gestionnaire est créé au démarrage
+# à partir de ADMIN_TELEPHONE et ADMIN_MOT_DE_PASSE (à saisir dans Render, jamais dans le dépôt).
 # Les fichiers déposés (photos, PDF) restent sur le disque du service : ils sont effacés à chaque redémarrage
 # tant qu'on n'ajoute pas un disque payant ou un stockage externe.
-# Plan gratuit de la base : elle expire après 30 jours (à vérifier sur Render) ; passer à un plan payant pour la garder.
+# Plan gratuit de la base : durée limitée (à vérifier sur Render) ; passer à un plan payant pour la garder.
 databases:
   - name: wewa-pass-db
     plan: free
@@ -19,10 +20,16 @@ services:
       - key: DEBUG
         value: "0"
       - key: MODE_DEMO
-        value: "1"
+        value: "0"
       - key: SECRET_KEY
         generateValue: true
       - key: CLE_SIGNATURE
+        sync: false
+      - key: ADMIN_TELEPHONE
+        sync: false
+      - key: ADMIN_MOT_DE_PASSE
+        sync: false
+      - key: VIDER_DEMO
         sync: false
       - key: DATABASE_URL
         fromDatabase:
