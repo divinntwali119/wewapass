@@ -555,3 +555,55 @@ class ControlesMaison(Base):
         self.entrer('gestionnaire')
         for nom in ('tableau', 'engins', 'carte', 'nouvel_agent'):
             self.assertContains(self.client.get(reverse(nom)), 'js/controles.js')
+
+
+class Profil(Base):
+    PNG = b'\x89PNG\r\n\x1a\n' + b'0' * 64
+
+    def test_chaque_role_a_sa_page_de_profil_et_ses_onglets(self):
+        attendu = {'proprietaire': ('Engins', 'Conducteurs'), 'conducteur': ('Contrôles', 'Documents'),
+                   'agent': ('Scans', 'Activité'), 'gestionnaire': ('Agents', 'Journal')}
+        for role, onglets in attendu.items():
+            self.entrer(role)
+            page = self.client.get(reverse('profil'))
+            self.assertEqual(page.status_code, 200)
+            for o in onglets:
+                self.assertContains(page, f'<span>{o}</span>')
+            for code in ('activite', 'inconnu'):          # un onglet inconnu retombe sur le premier
+                self.assertEqual(self.client.get(reverse('profil'), {'onglet': code}).status_code, 200)
+        self.client.logout()
+        self.assertEqual(self.client.get(reverse('profil')).status_code, 302)
+
+    def test_modifier_le_profil_et_refuser_un_pdf(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as dossier, override_settings(MEDIA_ROOT=dossier):
+            self.entrer('conducteur')
+            r = self.client.post(reverse('modifier_profil'), {'prenom': 'Jo', 'nom': 'Kabeya', 'postnom': 'M', 'district': 'Funa'})
+            self.assertRedirects(r, reverse('profil'))
+            u = Utilisateur.objects.get(telephone=DEMO['conducteur'])
+            self.assertEqual((u.prenom, u.district), ('Jo', 'Funa'))
+            pdf = SimpleUploadedFile('cv.pdf', b'%PDF-1.4 ...')
+            r = self.client.post(reverse('modifier_profil'), {'prenom': 'Jo', 'nom': 'Kabeya', 'photo': pdf})
+            self.assertContains(r, 'JPG ou PNG')
+            r = self.client.post(reverse('modifier_profil'), {'prenom': '', 'nom': 'Kabeya'})
+            self.assertContains(r, 'Champ obligatoire')
+
+    def test_la_photo_n_est_rendue_qu_aux_personnes_autorisees(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as dossier, override_settings(MEDIA_ROOT=dossier):
+            self.entrer('conducteur')
+            self.client.post(reverse('modifier_profil'), {'prenom': 'Jonathan', 'nom': 'Kabeya',
+                                                          'photo': SimpleUploadedFile('moi.png', self.PNG)})
+            cond = Utilisateur.objects.get(telephone=DEMO['conducteur'])
+            self.assertTrue(cond.photo)
+            url = reverse('photo_profil', args=[cond.id])
+            self.assertEqual(self.client.get(url).status_code, 200)             # lui-même
+            for role in ('agent', 'gestionnaire', 'proprietaire'):              # agent, gestionnaire, propriétaire qui l'a créé
+                self.entrer(role)
+                self.assertEqual(self.client.get(url).status_code, 200, role)
+            autre = Utilisateur.objects.get(telephone='+243810000002')          # un autre propriétaire
+            self.client.logout()
+            self.client.force_login(autre)
+            self.assertEqual(self.client.get(url).status_code, 404)
+            self.client.logout()
+            self.assertEqual(self.client.get(url).status_code, 302)

@@ -1,0 +1,53 @@
+{% extends 'coquille.html' %}
+{% load static %}
+{% block titre %}Mon profil{% endblock %}
+{% block contenu %}
+<article class="profil">
+  <div class="profil-couverture">
+    <img src="{% static 'img/motard-640.webp' %}" alt="" width="640" height="360">
+    <a href="{{ retour }}" class="profil-retour" aria-label="Retour">{% icone 'arrow-left' 'size-6' %}</a>
+  </div>
+  <div class="profil-corps">
+    <div class="profil-ligne">
+      <div class="avatar avatar-grand">{% include 'composants/avatar.html' with u=p %}</div>
+      <div class="profil-actions">
+        <a href="{% url 'notifications' %}" class="profil-icone" aria-label="Notifications">{% icone 'bell' 'size-5' %}</a>
+        <a href="{% url 'modifier_profil' %}" class="btn-pilule">Modifier le profil</a>
+      </div>
+    </div>
+    <h1 class="profil-nom">{{ p.nom_complet }}</h1>
+    <p class="profil-poignee">{{ role_libelle }}{% if p.district %} · {{ p.district }}{% endif %} · {{ p.telephone_lisible }}</p>
+    <p class="profil-stats">{% for s in stats %}<span><b>{{ s.n }}</b> {{ s.libelle }}</span>{% endfor %}</p>
+    <p class="profil-bio">{{ bio }}</p>
+  </div>
+
+  <nav class="profil-onglets" aria-label="Sections du profil">
+    {% for code, libelle in onglets %}<a href="?onglet={{ code }}" {% if code == actif %}aria-current="page"{% endif %}><span>{{ libelle }}</span></a>{% endfor %}
+  </nav>
+
+  <section class="profil-liste" aria-live="polite">
+    {% if actif == 'engins' %}
+      {% for e in elements %}<a href="{% url 'engin' e.id %}" class="ligne"><b>{{ e.plaque }}</b><span>{{ e.marque }}, {{ e.couleur|lower }}{% if e.dossier != 'reconnu' %} · dossier en examen{% endif %}</span>{% pastille e.statut %}</a>
+      {% empty %}<p class="vide">Aucun engin pour l’instant.</p>{% endfor %}
+    {% elif actif == 'conducteurs' %}
+      {% for c in elements %}<a href="{% url 'conducteurs' %}" class="ligne"><b>{{ c.prenom }} {{ c.nom }}</b><span>{{ c.telephone }}{% if c.engin %} · {{ c.engin.plaque }}{% endif %}{% if not c.actif %} · accès coupé{% endif %}</span></a>
+      {% empty %}<p class="vide">Aucun conducteur pour l’instant.</p>{% endfor %}
+    {% elif actif == 'controles' or actif == 'scans' %}
+      {% for c in elements %}<div class="ligne"><b><i class="point point-{{ c.statut }}"></i>{{ c.plaque }}</b><span>{{ c.motifs|join:', '|default:'Aucun document en défaut' }}</span><time>{{ c.quand|date:'d/m H:i' }}</time></div>
+      {% empty %}<p class="vide">Aucun contrôle pour l’instant.</p>{% endfor %}
+    {% elif actif == 'documents' %}
+      {% for d in elements %}<a href="{% url 'deposer_permis' %}" class="ligne"><b>{{ d.type.libelle }}</b><span>{% if d.piece %}N° {{ d.piece.numero }}{% if d.piece.expiration %}, expire le {{ d.piece.expiration|date:'d/m/Y' }}{% endif %}{% else %}Aucun document déposé{% endif %}</span>{% if d.niveau == 'vert' %}{% pastille 'vert' 'Valide' %}{% elif d.niveau == 'orange' %}{% pastille 'orange' %}{% else %}{% pastille 'rouge' 'À fournir' %}{% endif %}</a>
+      {% empty %}<p class="vide">Aucun document à fournir.</p>{% endfor %}
+    {% elif actif == 'agents' %}
+      {% for a in elements %}<a href="{% url 'agents' %}" class="ligne"><b>{{ a.prenom }} {{ a.nom }}</b><span>{{ a.scans }} scan{{ a.scans|pluralize }}{% if a.scans %} · {{ a.part_rouges }} % en défaut{% endif %}{% if not a.actif %} · accès coupé{% endif %}</span></a>
+      {% empty %}<p class="vide">Aucun agent pour l’instant.</p>{% endfor %}
+    {% elif actif == 'journal' %}
+      {% for j in elements %}<div class="ligne"><b>{{ j.action }}</b><span>{{ j.acteur }}{% if j.objet %} · {{ j.objet }}{% endif %}</span><time>{{ j.quand|date:'d/m H:i' }}</time></div>
+      {% empty %}<p class="vide">Aucune action enregistrée.</p>{% endfor %}
+    {% else %}
+      {% for n in elements %}<a {% if n.url %}href="{{ n.url }}"{% endif %} class="ligne"><b>{{ n.titre }}{% if n.nouvelle %} <em>Nouveau</em>{% endif %}</b><span>{{ n.texte }}</span><time>Il y a {{ n.quand|timesince }}</time></a>
+      {% empty %}<p class="vide">Rien de nouveau pour l’instant.</p>{% endfor %}
+    {% endif %}
+  </section>
+</article>
+{% endblock %}

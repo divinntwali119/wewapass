@@ -6,10 +6,7 @@
     <button type="button" data-menu class="absolute inset-0 bg-black/40 lg:hidden" aria-label="Fermer le menu"></button>
     <nav aria-label="Menu principal" class="absolute inset-y-0 left-0 flex w-72 max-w-[85%] flex-col gap-6 overflow-y-auto border-r border-line bg-surface px-3 py-4 lg:w-full lg:max-w-none lg:select-none">
       <div class="marque-entete px-2">{% include 'composants/marque.html' %}</div>
-      <div class="px-2">
-        <p class="text-sm font-semibold">{{ utilisateur }}</p>
-        <p class="text-xs text-muted">{{ role }}</p>
-      </div>
+      <a href="{% url 'profil' %}" class="profil-mini"><span class="avatar avatar-petit">{% include 'composants/avatar.html' with u=user %}</span><span><b>{{ utilisateur }}</b><small>{{ role }}</small></span></a>
       <ul class="space-y-0.5">
         {% for e in menu %}
           <li><a href="{{ e.url }}" {% if e.actif %}aria-current="page"{% endif %} class="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors {% if e.actif %}bg-subtle font-semibold text-fg{% else %}text-muted hover:bg-subtle hover:text-fg{% endif %}">{% icone e.icone %}{{ e.libelle }}</a></li>
@@ -28,6 +25,7 @@
       <p class="site-only min-w-0 flex-1 truncate text-sm font-semibold lg:font-normal lg:text-muted">{{ role }}</p>
       <span class="app-only flex-1"></span>
       <a href="{% url 'notifications' %}" class="cloche" aria-label="Notifications{% if nb_notifications %}, {{ nb_notifications }} nouvelle{{ nb_notifications|pluralize }}{% endif %}">{% icone 'bell' 'size-6' %}{% if nb_notifications %}<b>{% if nb_notifications > 9 %}9+{% else %}{{ nb_notifications }}{% endif %}</b>{% endif %}</a>
+      <a href="{% url 'profil' %}" class="avatar avatar-petit avatar-haut" aria-label="Mon profil">{% include 'composants/avatar.html' with u=user %}</a>
       <form method="post" action="{% url 'deconnexion' %}" class="site-only">{% csrf_token %}<button class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-2 text-sm text-muted hover:bg-subtle hover:text-fg">{% icone 'log-out' %}<span class="hidden sm:inline">Se déconnecter</span></button></form>
     </header>
     <main class="apparait mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:pt-20">

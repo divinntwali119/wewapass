@@ -34,7 +34,7 @@ def _code_demo():
 def menu(request):
     commun = {'mode_demo': settings.MODE_DEMO, 'code_demo': SimpleLazyObject(_code_demo)}
     cle = request.path.strip('/').split('/')[0]
-    if cle == 'notifications' and request.user.is_authenticated:
+    if cle in ('notifications', 'profil') and request.user.is_authenticated:
         cle = ROLE_ESPACE[request.user.role]      # la boîte de notifications s'affiche dans l'espace de la personne
     if cle not in ESPACES or not request.user.is_authenticated:
         return commun

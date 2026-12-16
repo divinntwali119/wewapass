@@ -1,0 +1,34 @@
+{% extends 'coquille.html' %}
+{% block titre %}Modifier mon profil{% endblock %}
+{% block contenu %}
+<div class="profil-edition">
+<a href="{% url 'profil' %}" class="mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-fg">{% icone 'arrow-left' %}Mon profil</a>
+<h1 class="titre !mt-0 mb-5">Modifier mon profil</h1>
+<form method="post" enctype="multipart/form-data" novalidate class="space-y-4">
+  {% csrf_token %}
+  <div class="flex items-center gap-4">
+    <div class="avatar avatar-grand avatar-sans-bord">{% include 'composants/avatar.html' with u=p %}</div>
+    <div class="min-w-0 flex-1">
+      <label class="libelle" for="photo">Photo (JPG ou PNG, 5 Mo au plus)</label>
+      <input id="photo" name="photo" type="file" accept=".jpg,.jpeg,.png" class="champ">
+      {% include 'composants/erreur.html' with message=erreurs.photo %}
+      {% if p.photo %}<label class="mt-2 flex items-center gap-2 text-sm text-muted"><input type="checkbox" name="retirer_photo" value="1">Retirer ma photo</label>{% endif %}
+    </div>
+  </div>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div><label class="libelle" for="prenom">Prénom</label><input id="prenom" name="prenom" class="champ" value="{{ saisie.prenom|default:p.prenom }}">{% include 'composants/erreur.html' with message=erreurs.prenom %}</div>
+    <div><label class="libelle" for="nom">Nom</label><input id="nom" name="nom" class="champ" value="{{ saisie.nom|default:p.nom }}">{% include 'composants/erreur.html' with message=erreurs.nom %}</div>
+  </div>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div><label class="libelle" for="postnom">Postnom</label><input id="postnom" name="postnom" class="champ" value="{{ saisie.postnom|default:p.postnom }}"></div>
+    <div><label class="libelle" for="district">District</label><select id="district" name="district" class="champ"><option value="">Non précisé</option>{% for d in districts %}<option {% if saisie.district|default:p.district == d %}selected{% endif %}>{{ d }}</option>{% endfor %}</select>{% include 'composants/erreur.html' with message=erreurs.district %}</div>
+  </div>
+  <p class="text-sm text-muted">Téléphone : {{ p.telephone_lisible }}. Il sert à vous connecter : pour le changer, adressez-vous à la personne qui a créé votre compte.</p>
+  <div class="flex flex-wrap items-center gap-2">
+    <button class="btn-principal">Enregistrer</button>
+    <a href="{% url 'profil' %}" class="btn-secondaire">Annuler</a>
+    <a href="{% url 'changer_mot_de_passe' %}" class="lien ml-auto text-sm">Changer mon mot de passe</a>
+  </div>
+</form>
+</div>
+{% endblock %}

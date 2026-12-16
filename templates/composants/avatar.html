@@ -1,0 +1,1 @@
+{% if u.photo %}<img src="{% url 'photo_profil' u.id %}" alt="" loading="lazy">{% else %}<span>{{ u.prenom|first|upper }}{{ u.nom|first|upper }}</span>{% endif %}

@@ -580,3 +580,56 @@ input[type='checkbox']:focus-visible { outline: 2px solid rgb(var(--fg)); outlin
 /* Champ fichier : le bouton du système prend notre style. */
 input[type='file'].champ { padding: .3rem .4rem; font-size: .9286rem; color: rgb(var(--muted)); }
 input[type='file'].champ::file-selector-button { height: 1.7rem; margin-right: .7rem; padding: 0 .75rem; border: 0; border-radius: .4rem; background: rgb(var(--fg)); color: rgb(var(--page)); font: 600 .8571rem Inter, system-ui, sans-serif; cursor: pointer; }
+
+
+/* ---------- Profil : couverture, avatar, chiffres, onglets (sobre, noir et blanc) ---------- */
+.avatar { display: grid; flex: none; place-items: center; overflow: hidden; background: rgb(var(--subtle)); color: rgb(var(--fg)); font-weight: 700; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.avatar-petit { width: 1.9rem; height: 1.9rem; border-radius: .6rem; font-size: .7143rem; }
+.avatar-grand { width: 5.2rem; height: 5.2rem; border-radius: 1.35rem; border: 3px solid rgb(var(--surface)); font-size: 1.5rem; letter-spacing: -.02em; }
+.avatar-haut { margin-left: .1rem; }
+.profil-mini { display: flex; align-items: center; gap: .6rem; padding: .2rem .5rem; border-radius: .6rem; }
+.profil-mini:hover { background: rgb(var(--subtle)); }
+.profil-mini span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.profil-mini b { font-size: .9286rem; font-weight: 600; }
+.profil-mini small { font-size: .7857rem; color: rgb(var(--muted)); }
+
+/* Pas de carte ni de cadre : le profil occupe toute la page, la couverture va d'un bord à l'autre et le fond reste celui de la page. */
+:root:has(.profil, .profil-edition) { --page: 255 255 255; }
+:root.dark:has(.profil, .profil-edition) { --page: 0 0 0; }
+:has(.profil, .profil-edition) .barre-haut, :has(.profil, .profil-edition) .barre-onglets, :has(.profil, .profil-edition) #menu nav { background: rgb(var(--page)); }
+.profil { margin: -1rem -1rem 0; }
+.profil-edition { max-width: 36rem; margin-inline: auto; }
+.profil .avatar-grand { border-color: rgb(var(--page)); }
+.profil-couverture { position: relative; height: 9rem; background: #111; }
+.profil-couverture img { width: 100%; height: 100%; object-fit: cover; object-position: center 40%; filter: grayscale(1) contrast(1.05); }
+.profil-couverture::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, rgb(0 0 0 / .25), transparent 40%, rgb(var(--page)) 100%); }
+.profil-retour { position: absolute; top: .75rem; left: .75rem; z-index: 1; color: #fff; filter: drop-shadow(0 1px 3px rgb(0 0 0 / .6)); }
+.profil-retour svg { width: 1.5rem; height: 1.5rem; stroke-width: 1.5; }
+.profil-corps { position: relative; z-index: 1; margin-top: -2.6rem; padding: 0 1rem; }
+.profil-ligne { display: flex; align-items: flex-end; justify-content: space-between; gap: .75rem; }
+.profil-actions { display: flex; align-items: center; gap: .5rem; padding-bottom: .25rem; }
+.profil-icone { display: grid; place-items: center; width: 2rem; height: 2rem; color: rgb(var(--fg)); }
+.profil-icone svg { width: 1.25rem; height: 1.25rem; stroke-width: 1.5; }
+.btn-pilule { display: inline-flex; align-items: center; height: 2rem; padding-inline: 1rem; border-radius: 999px; background: rgb(var(--fg)); color: rgb(var(--page)); font-size: .9286rem; font-weight: 600; transition: transform .15s; }
+.btn-pilule:active { transform: scale(.97); }
+.profil-nom { margin-top: .7rem; font-family: Bricolage, Inter, system-ui, sans-serif; font-size: 1.4rem; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; }
+.profil-poignee { margin-top: .1rem; font-size: .9286rem; color: rgb(var(--muted)); }
+.profil-stats { display: flex; flex-wrap: wrap; gap: .25rem 1.1rem; margin-top: .7rem; font-size: .9286rem; color: rgb(var(--muted)); }
+.profil-stats b { color: rgb(var(--fg)); font-weight: 700; font-variant-numeric: tabular-nums; }
+.profil-bio { margin-top: .7rem; font-size: .9286rem; line-height: 1.5; }
+.profil-onglets { display: flex; margin-top: 1rem; padding-inline: .5rem; }
+.profil-onglets a { flex: 1; display: grid; place-items: center; padding: .7rem .25rem; font-size: .9286rem; font-weight: 500; color: rgb(var(--muted)); }
+.profil-onglets a span { position: relative; padding-bottom: .35rem; }
+.profil-onglets a[aria-current='page'] { color: rgb(var(--fg)); font-weight: 700; }
+.profil-onglets a[aria-current='page'] span::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px; background: rgb(var(--fg)); }
+.profil-liste { display: grid; padding: .35rem .5rem 1rem; }
+.profil-liste .ligne { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .1rem .75rem; align-items: center; padding: .65rem .5rem; border-radius: .6rem; }
+.profil-liste a.ligne:hover { background: rgb(var(--subtle)); }
+.profil-liste .ligne b { display: flex; align-items: center; gap: .5rem; font-size: .9286rem; font-weight: 600; }
+.profil-liste .ligne b em { font-style: normal; font-size: .7143rem; font-weight: 700; color: rgb(var(--rouge)); }
+.profil-liste .ligne > span:not([class]), .profil-liste .ligne time { grid-column: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .8571rem; color: rgb(var(--muted)); }
+.profil-liste .ligne > [class*='statut-'] { grid-column: 2; grid-row: 1 / span 2; justify-self: end; }
+.profil-liste .ligne time { grid-column: 2; grid-row: 1 / span 2; font-variant-numeric: tabular-nums; }
+@media (min-width: 640px) { .profil { max-width: 44rem; margin: -1rem auto 0; } .profil-couverture { height: 11rem; } .profil-corps { padding-inline: 1.5rem; } .avatar-grand { width: 6rem; height: 6rem; } }
+.avatar-sans-bord { border-color: transparent; }
