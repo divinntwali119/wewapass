@@ -1,4 +1,6 @@
 """Espace gestionnaire : validation, reconnaissance des engins, agents, tableau de bord, carte des scans, journal."""
+from datetime import timedelta
+
 from django.contrib import messages
 from django.http import Http404, JsonResponse
 from django.shortcuts import redirect, render
@@ -30,10 +32,39 @@ def tableau(request):
             ligne[s] = sum(e['statut'] == s for e in ici)
             ligne[f'part_{s}'] = round(100 * ligne[s] / n)
         par_district.append(ligne)
-    du_jour = donnees.controles_filtres({'periode': 'jour'})
+
+    # Activité : les 7 derniers jours en une requête ; aujourd'hui et les 12 dernières heures s'en déduisent.
+    semaine = donnees.controles_filtres({'periode': '7j'})
+    maintenant = timezone.localtime()
+    du_jour = [c for c in semaine if timezone.localtime(c['quand']).date() == maintenant.date()]
+    debut = maintenant.replace(minute=0, second=0, microsecond=0) - timedelta(hours=11)
+    heures = []
+    for i in range(12):
+        h = debut + timedelta(hours=i)
+        n = sum(1 for c in semaine if h <= timezone.localtime(c['quand']) < h + timedelta(hours=1))
+        heures.append({'h': h.strftime('%Hh'), 'n': n})
+    plus_haut = max((x['n'] for x in heures), default=0) or 1
+    for x in heures:
+        x['pct'] = max(round(100 * x['n'] / plus_haut), 4 if x['n'] else 0)
+    jour = {s: sum(c['statut'] == s for c in du_jour) for s in (*STATUTS, 'inconnu')}
+    jour['total'] = len(du_jour)
+    agents = {}
+    for c in du_jour:
+        if c['agent']:
+            a = agents.setdefault(c['agent'], {'nom': c['agent'], 'n': 0, 'defauts': 0})
+            a['n'] += 1
+            a['defauts'] += c['statut'] in ('rouge', 'inconnu')
+    attente = donnees.a_valider()
+    a_reconnaitre = sum(e['dossier'] == 'en_attente' for e in engins)
+    a_traiter = [
+        {'n': len(attente), 'libelle': 'Documents à valider', 'url': 'file_validation'},
+        {'n': a_reconnaitre, 'libelle': 'Engins à examiner', 'url': 'engins', 'requete': '?dossier=en_attente'},
+        {'n': sum(not s['traite'] for s in donnees.liste_signalements()), 'libelle': 'Signalements ouverts', 'url': 'signalements'},
+    ]
     return render(request, 'gestionnaire/tableau.html', {
-        'total': len(engins), 'par_statut': par_statut, 'par_district': par_district,
-        'attente': donnees.a_valider(), 'a_reconnaitre': sum(e['dossier'] == 'en_attente' for e in engins), 'controles': du_jour[:8], 'nb_controles': len(du_jour),
+        'total': len(engins), 'par_statut': par_statut, 'par_district': par_district, 'a_traiter': a_traiter,
+        'jour': jour, 'heures': heures, 'agents_jour': sorted(agents.values(), key=lambda a: -a['n'])[:5],
+        'controles': du_jour[:7], 'nb_controles': len(du_jour), 'aujourdhui': maintenant,
         # Une alerte par engin volé : son scan le plus récent.
         'alertes': list({c['engin']: c for c in reversed(du_jour) if c['vole']}.values()),
     })

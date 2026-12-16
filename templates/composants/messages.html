@@ -1,5 +1,5 @@
 {% for m in messages %}
-  <p role="status" class="mb-4 flex items-center gap-2.5 rounded-md border px-4 py-3 text-sm font-medium {% if m.tags == 'error' %}border-rouge/40 statut-rouge{% else %}border-line bg-surface{% endif %}">
-    {% if m.tags == 'error' %}{% icone 'circle-x' %}{% else %}{% icone 'circle-check' %}{% endif %}{{ m }}
+  <p role="status" class="mb-4 flex items-center gap-3 rounded-2xl px-4 py-3.5 text-[15px] font-medium {% if m.tags == 'error' %}statut-rouge{% else %}bg-surface{% endif %}">
+    {% if m.tags == 'error' %}{% icone 'circle-x' 'size-5' %}{% else %}{% icone 'circle-check' 'size-5' %}{% endif %}{{ m }}
   </p>
 {% endfor %}

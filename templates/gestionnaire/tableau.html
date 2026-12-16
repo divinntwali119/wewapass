@@ -1,44 +1,98 @@
 {% extends 'coquille.html' %}
 {% block titre %}Tableau de bord{% endblock %}
 {% block contenu %}
-<div class="mb-6 flex flex-wrap items-end justify-between gap-4">
-  <h1 class="titre">Tableau de bord</h1>
-  <a href="{% url 'carte' %}" class="btn-principal">{% icone 'map' %}Voir la carte en direct</a>
-</div>
+<header class="entete-page">
+  <div>
+    <p class="surtitre">{{ aujourdhui|date:'l j F'|capfirst }}</p>
+    <h1 class="titre">Tableau de bord</h1>
+  </div>
+  <a href="{% url 'carte' %}" class="btn-principal">{% icone 'map' %}Carte en direct</a>
+</header>
+
 {% for c in alertes %}
-  <a href="{% url 'engin_supervision' c.engin %}" class="statut-rouge mb-3 flex items-center gap-3 rounded-md border border-rouge/40 px-4 py-3 text-sm font-semibold">{% icone 'triangle-alert' %}Moto volée scannée : {{ c.plaque }} à {{ c.quand|date:'H:i' }}, district {{ c.district }}.</a>
+  <a href="{% url 'engin_supervision' c.engin %}" class="alerte">{% icone 'triangle-alert' 'size-6' %}<span><b>Engin volé scanné : {{ c.plaque }}</b><small>à {{ c.quand|date:'H:i' }}{% if c.lieu %}, {{ c.lieu }}{% endif %}, district {{ c.district }}</small></span></a>
 {% endfor %}
-{% if a_reconnaitre %}
-  <a href="{% url 'engins' %}?dossier=en_attente" class="carte mb-3 flex items-center gap-3 px-4 py-3 text-sm font-semibold hover:bg-subtle">{% icone 'file-check' %}{{ a_reconnaitre }} engin{{ a_reconnaitre|pluralize }} à examiner : le propriétaire attend votre décision.</a>
-{% endif %}
-<div class="grid grid-cols-2 gap-3 lg:grid-cols-5">
-  <a href="{% url 'engins' %}" class="carte p-4 hover:bg-subtle"><p class="text-xs text-muted">Engins enregistrés</p><p class="mt-1 text-3xl font-semibold tabular-nums">{{ total }}</p></a>
-  {% for l in par_statut %}
-    <a href="{% url 'engins' %}?statut={{ l.statut }}" class="carte p-4 hover:bg-subtle"><p class="flex items-center gap-2 text-xs text-muted"><span class="point point-{{ l.statut }}"></span>{{ l.statut|libelle_statut }}</p><p class="mt-1 text-3xl font-semibold tabular-nums">{{ l.n }}</p><p class="text-xs text-muted">{{ l.part }} %</p></a>
+
+<section aria-label="À traiter" class="grille-3">
+  {% for t in a_traiter %}
+    <a href="{% url t.url %}{{ t.requete }}" class="carte tuile {% if t.n %}tuile-active{% endif %}">
+      <span class="kpi-n">{{ t.n }}</span>
+      <span class="kpi-label">{{ t.libelle }}</span>
+    </a>
   {% endfor %}
-  <a href="{% url 'file_validation' %}" class="carte col-span-2 p-4 hover:bg-subtle lg:col-span-1"><p class="text-xs text-muted">Documents à valider</p><p class="mt-1 text-3xl font-semibold tabular-nums">{{ attente|length }}</p></a>
-</div>
-<div class="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
-  <section class="carte flex flex-wrap items-center gap-6 p-5 lg:col-span-2">
-    <div class="anneau" style="--vert:{{ par_statut.0.part }};--orange:{{ par_statut.1.part }}" role="img" aria-label="{{ par_statut.0.part }} % des engins en règle"><span><b class="text-2xl">{{ par_statut.0.part }} %</b><small class="block text-xs text-muted">en règle</small></span></div>
-    <div class="min-w-0 flex-1 basis-60"><h2 class="sous-titre">État du parc</h2><p class="mt-1 text-sm text-muted">{{ par_statut.2.n }} engin{{ par_statut.2.n|pluralize }} pas en règle et {{ par_statut.1.n }} à renouveler dans les 30 jours.</p><a class="lien mt-3 inline-block text-sm" href="{% url 'engins' %}?statut=rouge">Voir les engins pas en règle</a></div>
-  </section>
-  <section class="carte p-4">
-    <h2 class="sous-titre">Engins par district</h2>
-    <ul class="mt-4 space-y-4">
+</section>
+
+<section aria-label="État du parc" class="mt-8">
+  <div class="entete-section-app"><h2>État du parc</h2><a href="{% url 'engins' %}">Tous les engins</a></div>
+  <div class="grille-4">
+    <a href="{% url 'engins' %}" class="carte kpi"><span class="kpi-label">Engins enregistrés</span><span class="kpi-n">{{ total }}</span></a>
+    {% for l in par_statut %}
+      <a href="{% url 'engins' %}?statut={{ l.statut }}" class="carte kpi"><span class="kpi-label"><i class="point point-{{ l.statut }}"></i>{{ l.statut|libelle_statut }}</span><span class="kpi-n">{{ l.n }}</span><span class="kpi-part">{{ l.part }} % du parc</span></a>
+    {% endfor %}
+  </div>
+</section>
+
+<div class="grille-tableau mt-8">
+  <section class="carte bloc">
+    <h2>Santé du parc</h2>
+    <p class="gros-pourcentage">{{ par_statut.0.part }}<small> % en règle</small></p>
+    <div class="segments" role="img" aria-label="{{ par_statut.0.part }} % en règle, {{ par_statut.1.part }} % bientôt à renouveler, {{ par_statut.2.part }} % pas en règle">
+      <span class="point-vert" style="flex:{{ par_statut.0.n }}"></span><span class="point-orange" style="flex:{{ par_statut.1.n }}"></span><span class="point-rouge" style="flex:{{ par_statut.2.n }}"></span>
+    </div>
+    <ul class="legende">
+      {% for l in par_statut %}<li><i class="point point-{{ l.statut }}"></i><span>{{ l.statut|libelle_statut }}</span><b>{{ l.n }}</b></li>{% endfor %}
+    </ul>
+    <h3 class="mt-8">Par district</h3>
+    <ul class="districts">
       {% for d in par_district %}
         <li>
-          <div class="mb-1.5 flex justify-between text-sm"><span class="font-medium">{{ d.nom }}</span><span class="text-muted">{{ d.vert }} en règle, {{ d.orange }} bientôt, {{ d.rouge }} pas en règle</span></div>
-          <div class="flex h-2.5 overflow-hidden rounded-full bg-subtle" aria-hidden="true">
-            <span class="point-vert" style="width:{{ d.part_vert }}%"></span><span class="point-orange" style="width:{{ d.part_orange }}%"></span><span class="point-rouge" style="width:{{ d.part_rouge }}%"></span>
-          </div>
+          <div><span>{{ d.nom }}</span><small>{{ d.total }} engin{{ d.total|pluralize }}</small></div>
+          <div class="segments segments-fins" aria-hidden="true"><span class="point-vert" style="flex:{{ d.vert }}"></span><span class="point-orange" style="flex:{{ d.orange }}"></span><span class="point-rouge" style="flex:{{ d.rouge }}"></span>{% if not d.total %}<span style="flex:1"></span>{% endif %}</div>
         </li>
       {% endfor %}
     </ul>
   </section>
-  <section class="carte">
-    <h2 class="sous-titre border-b border-line px-4 py-3">Contrôles du jour : {{ nb_controles }}</h2>
-    {% include 'composants/controles.html' %}
+
+  <section class="carte bloc">
+    <h2>Contrôles aujourd’hui</h2>
+    <p class="gros-pourcentage">{{ nb_controles }}<small> scan{{ nb_controles|pluralize }}</small></p>
+    <div class="histo" role="img" aria-label="Scans par heure sur les 12 dernières heures">
+      {% for x in heures %}<span style="height:{{ x.pct }}%" title="{{ x.h }} : {{ x.n }}"></span>{% endfor %}
+    </div>
+    <div class="histo-axe" aria-hidden="true">{% for x in heures %}<span>{% if forloop.first or forloop.last or forloop.counter0|divisibleby:4 %}{{ x.h }}{% endif %}</span>{% endfor %}</div>
+    <ul class="legende mt-6">
+      <li><i class="point point-vert"></i><span>En règle</span><b>{{ jour.vert }}</b></li>
+      <li><i class="point point-orange"></i><span>Expire bientôt</span><b>{{ jour.orange }}</b></li>
+      <li><i class="point point-rouge"></i><span>Pas en règle</span><b>{{ jour.rouge }}</b></li>
+      <li><i class="point point-inconnu"></i><span>QR non reconnu</span><b>{{ jour.inconnu }}</b></li>
+    </ul>
+  </section>
+
+  <section class="carte bloc bloc-large">
+    <div class="entete-section-app"><h2>Derniers contrôles</h2><a href="{% url 'carte' %}">Voir la carte</a></div>
+    {% if controles %}
+    <ul class="fil">
+      {% for c in controles %}
+        <li>
+          <i class="point point-{{ c.statut }}" aria-hidden="true"></i>
+          <div><b>{{ c.plaque }}</b><small>{{ c.motifs|join:', '|default:'Aucun document en défaut' }}</small></div>
+          <div class="fil-droite"><span>{{ c.quand|date:'H:i' }}</span><small>{{ c.agent }}</small></div>
+        </li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="vide">Aucun contrôle aujourd’hui.</p>{% endif %}
+  </section>
+
+  <section class="carte bloc">
+    <h2>Agents sur le terrain</h2>
+    {% if agents_jour %}
+    <ul class="fil fil-compact">
+      {% for a in agents_jour %}
+        <li><div><b>{{ a.nom }}</b><small>{{ a.n }} scan{{ a.n|pluralize }} aujourd’hui</small></div><div class="fil-droite"><span>{{ a.defauts }}</span><small>en défaut</small></div></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="vide">Aucun agent n’a scanné aujourd’hui.</p>{% endif %}
+    <a href="{% url 'agents' %}" class="lien-bloc">Gérer les agents</a>
   </section>
 </div>
 {% endblock %}

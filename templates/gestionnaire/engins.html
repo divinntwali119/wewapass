@@ -9,7 +9,15 @@
   <button class="btn-secondaire">{% icone 'search' %}Filtrer</button>
 </form>
 {% if filtre.dossier %}<p class="mb-3 text-sm text-muted">Dossiers {% if filtre.dossier == 'en_attente' %}en examen{% else %}{{ filtre.dossier }}{% endif %}. <a class="lien" href="{% url 'engins' %}">Voir tous les engins</a></p>{% endif %}
-<div class="carte overflow-x-auto">
+<ul class="carte fil fil-engins md:!hidden">
+  {% for e in engins %}
+    <li><a href="{% url 'engin_supervision' e.id %}" class="fil-lien">
+      <div><b>{{ e.plaque }}</b><small>{% if e.conducteur_info %}{{ e.conducteur_info.prenom }} {{ e.conducteur_info.nom }}{% else %}Aucun conducteur{% endif %}, {{ e.district }}{% if e.dossier != 'reconnu' %}, {% if e.dossier == 'refuse' %}dossier refusé{% else %}à examiner{% endif %}{% endif %}</small></div>
+      {% pastille e.statut %}
+    </a></li>
+  {% empty %}<li class="vide">Aucun engin ne correspond à ces filtres.</li>{% endfor %}
+</ul>
+<div class="carte hidden overflow-x-auto md:block">
   <table class="table">
     <thead><tr><th scope="col">Plaque</th><th scope="col">Conducteur</th><th scope="col">District</th><th scope="col">Dossier</th><th scope="col">Statut</th></tr></thead>
     <tbody>
