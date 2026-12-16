@@ -22,7 +22,7 @@
   {% endfor %}
 </section>
 
-<section aria-label="État du parc" class="mt-8">
+<section aria-label="État du parc" class="mt-5">
   <div class="entete-section-app"><h2>État du parc</h2><a href="{% url 'engins' %}">Tous les engins</a></div>
   <div class="grille-4">
     <a href="{% url 'engins' %}" class="carte kpi"><span class="kpi-label">Engins enregistrés</span><span class="kpi-n">{{ total }}</span></a>
@@ -32,7 +32,7 @@
   </div>
 </section>
 
-<div class="grille-tableau mt-8">
+<div class="grille-tableau mt-5">
   <section class="carte bloc">
     <h2>Santé du parc</h2>
     <p class="gros-pourcentage">{{ par_statut.0.part }}<small> % en règle</small></p>

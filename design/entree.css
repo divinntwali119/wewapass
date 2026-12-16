@@ -394,3 +394,105 @@ a.kpi:active, a.tuile:active { transform: scale(.985); }
 .fil-engins li { padding: 0; }
 .fil-lien { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 1rem; padding: .85rem .8rem; border-radius: .9rem; min-width: 0; }
 .fil-lien > div { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
+
+/* ---------- Densité : petits affichages, sobres, comme un outil de travail (type GitHub) ----------
+   Texte de base 14 px, boutons et champs de 32 à 36 px, cartes serrées. Les cibles tactiles restent à 40 px dans l'application installée. */
+:root:has(.appli-page) { font-size: 14px; }
+.appli-page svg { stroke-width: 1.5; }
+.appli-page { font-size: 1rem; line-height: 1.45; }
+
+/* Boutons et champs. */
+.appli-page .btn { height: 2rem; padding-inline: .8rem; gap: .4rem; border-radius: .5rem; font-size: .9286rem; font-weight: 600; }
+.appli-page .btn svg { width: 1rem; height: 1rem; }
+.appli-page .champ { height: 2.25rem; padding-inline: .7rem; border-radius: .5rem; font-size: .9286rem; }
+.appli-page textarea.champ { height: auto; min-height: 5rem; padding-block: .5rem; }
+.appli-page .libelle { margin-bottom: .3rem; font-size: .8571rem; font-weight: 600; }
+@media (pointer: coarse) { .appli-page .champ { font-size: 16px; } .appli-page .btn { height: 2.5rem; } }
+
+/* Titres. */
+.appli-page .titre { font-size: 1.45rem; line-height: 1.2; letter-spacing: -.02em; }
+.appli-page .sous-titre { font-size: 1rem; font-weight: 600; letter-spacing: 0; }
+.appli-page .verdict { border-radius: 1rem; padding: 1rem 1.1rem; }
+.appli-page .verdict h1 { font-size: 1.45rem; }
+.appli-page .verdict svg.size-10 { width: 2rem; height: 2rem; }
+.appli-page .carte { border-radius: .9rem; }
+.appli-page .carte.divide-y, .appli-page .carte > .divide-y { padding: .3rem; }
+.appli-page .divide-y > * { padding-block: .6rem; }
+.appli-page .carte.divide-y > *, .appli-page .carte > .divide-y > * { border-radius: .6rem; }
+.appli-page main { padding-top: 1rem; padding-bottom: 2rem; }
+@media (min-width: 1024px) { .appli-page main { padding-top: 4.25rem; } }
+
+/* Barre du haut et menu latéral. */
+.appli-page .barre-haut { height: 3rem; }
+.appli-page #menu nav { gap: 1rem; padding: .75rem .5rem; }
+.appli-page #menu nav a { padding: .45rem .65rem; border-radius: .5rem; font-size: .9286rem; gap: .5rem; }
+.appli-page #menu nav a svg { width: 1rem; height: 1rem; }
+.cloche { width: 2.25rem; height: 2.25rem; border-radius: .6rem; }
+.cloche svg { width: 1.25rem; height: 1.25rem; }
+.cloche b { top: .15rem; right: .05rem; min-width: .95rem; height: .95rem; padding: 0 .22rem; font-size: .58rem; line-height: .95rem; }
+
+/* Pastilles et plaques. */
+.appli-page .statut-vert, .appli-page .statut-orange, .appli-page .statut-rouge, .appli-page .statut-inconnu { font-size: .75rem; }
+.appli-page [class*='statut-'].rounded-full { padding: .1rem .5rem; font-weight: 600; }
+.appli-page .plaque { padding: .05rem .4rem; font-size: .8571rem; border-width: 1.5px; border-radius: .3rem; }
+
+/* Tableaux. */
+.appli-page .table { font-size: .9286rem; }
+.appli-page .table th { padding: .6rem .8rem .35rem; font-size: .7143rem; }
+.appli-page .table td { padding: .5rem .8rem; }
+
+/* Tableau de bord. */
+.entete-page { margin-bottom: 1rem; gap: .6rem; }
+.surtitre { margin-bottom: .1rem; font-size: .8571rem; }
+.entete-section-app { margin-bottom: .5rem; }
+.entete-section-app h2 { font-size: 1rem; font-weight: 600; letter-spacing: 0; }
+.entete-section-app a { font-size: .8571rem; }
+.alerte { gap: .7rem; margin-bottom: .8rem; padding: .7rem .9rem; border-radius: .8rem; }
+.alerte svg { width: 1.25rem; height: 1.25rem; }
+.alerte b { font-size: .9286rem; }
+.alerte small { font-size: .8571rem; }
+.grille-3, .grille-4, .grille-tableau { gap: .6rem; }
+@media (min-width: 900px) { .grille-3, .grille-4, .grille-tableau { gap: .75rem; } }
+.kpi, .tuile { gap: .3rem; padding: .75rem .9rem; }
+.kpi-n { font-size: 1.75rem; letter-spacing: -.03em; font-weight: 700; }
+.kpi-label { font-size: .8571rem; gap: .4rem; }
+.kpi-part { font-size: .8571rem; }
+.tuile { gap: .25rem; padding: .7rem .9rem; }
+.tuile .kpi-n { font-size: 1.4rem; }
+@media (max-width: 520px) { .tuile .kpi-label { font-size: .9286rem; } }
+.bloc { padding: .9rem 1rem; }
+.bloc h2 { font-size: 1rem; font-weight: 600; letter-spacing: 0; }
+.bloc h3 { font-size: .8571rem; }
+.gros-pourcentage { margin-top: .4rem; font-size: 2.1rem; font-weight: 700; letter-spacing: -.035em; }
+.gros-pourcentage small { font-size: .9286rem; }
+.segments { height: .5rem; margin-top: .8rem; }
+.segments-fins { height: .35rem; margin-top: .35rem; }
+.legende { gap: 0; margin-top: .7rem; }
+.legende li { padding: .22rem 0; font-size: .9286rem; gap: .5rem; }
+.districts { gap: .65rem; margin-top: .6rem; }
+.districts li > div:first-child { font-size: .9286rem; }
+.districts small { font-size: .8571rem; }
+.histo { height: 5rem; margin-top: .8rem; gap: 4px; }
+.histo > span { border-radius: .3rem .3rem .12rem .12rem; }
+.histo-axe { gap: 4px; margin-top: .35rem; font-size: .6429rem; }
+.fil { gap: 0; margin-top: .1rem; }
+.fil li { gap: .7rem; padding: .5rem .4rem; border-radius: .55rem; }
+.fil b { font-size: .9286rem; font-weight: 600; }
+.fil small { font-size: .8571rem; }
+.fil-droite { font-size: .9286rem; }
+.vide { margin-top: .6rem; padding: .8rem 0; font-size: .9286rem; }
+.lien-bloc { margin-top: .6rem; font-size: .8571rem; }
+.fil-lien { padding: .55rem .6rem; border-radius: .55rem; gap: .7rem; }
+.fil-engins { padding: .25rem; }
+.notif-icone svg { width: 1.25rem; height: 1.25rem; }
+
+/* Application installée : en-tête et onglets plus fins, cibles tactiles gardées. */
+.app .barre-haut { height: 3.25rem; }
+.app .marque-app { gap: .5rem; }
+.app .marque-app svg { width: 1.5rem; height: 1.5rem; }
+.app .marque-app b { font-size: 1.3rem; }
+.app .marque-app small { margin-top: .1rem; font-size: .7143rem; }
+.barre-onglets { padding: .2rem .35rem calc(.2rem + env(safe-area-inset-bottom)); gap: .15rem; }
+.barre-onglets a, .barre-onglets button { gap: .15rem; padding: .35rem .1rem; font-size: .6429rem; border-radius: .6rem; }
+.barre-onglets svg { width: 1.3rem; height: 1.3rem; }
+.app main { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
