@@ -1,0 +1,29 @@
+{% extends 'public/base_public.html' %}
+{% block titre %}Vérification{% endblock %}
+{% block contenu %}
+<div class="mx-auto max-w-sm py-6">
+  {% if not engin %}
+    <div class="verdict verdict-inconnu rounded-xl p-8 text-center">
+      <div class="flex justify-center">{% icone 'circle-help' 'size-16' %}</div>
+      {% if revoque %}<h1 class="mt-4 text-3xl font-extrabold">Certificat révoqué</h1>
+      <p class="mt-2 text-sm">Ce QR a été remplacé par un nouveau. Ne vous fiez pas à ce document.</p>
+      {% else %}<h1 class="mt-4 text-3xl font-extrabold">QR non reconnu</h1>
+      <p class="mt-2 text-sm">Ce code n’a pas été émis par Wewa Pass. Ne vous fiez pas à ce document.</p>{% endif %}
+    </div>
+  {% else %}
+    {# Page publique : aucun numéro de document, aucun téléphone, et « bientôt » reste en règle. #}
+    <div class="verdict {% if engin.statut == 'rouge' %}verdict-rouge{% else %}verdict-vert{% endif %} rounded-t-xl p-8 text-center">
+      <div class="flex justify-center">{% if engin.statut == 'rouge' %}{% icone 'circle-x' 'size-16' %}{% else %}{% icone 'circle-check' 'size-16' %}{% endif %}</div>
+      <h1 class="mt-4 text-3xl font-extrabold">{% if engin.statut == 'rouge' %}Pas en règle{% else %}En règle{% endif %}</h1>
+    </div>
+    <div class="carte flex items-center gap-4 rounded-t-none border-t-0 p-5">
+      <span class="grid size-16 shrink-0 place-items-center rounded-full bg-subtle text-lg font-bold">{{ engin.conducteur_info.prenom|default:'?'|slice:':1' }}</span>
+      <div>
+        <p class="font-semibold">{{ engin.conducteur_info.prenom|default:'Aucun conducteur' }}</p>
+        <p class="text-sm capitalize text-muted">{{ engin.type }}</p>
+        <p class="plaque mt-1">{{ engin.plaque }}</p>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

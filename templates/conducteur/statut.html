@@ -1,0 +1,26 @@
+{% extends 'coquille.html' %}
+{% block titre %}Mon statut{% endblock %}
+{% block contenu %}
+<div class="mx-auto max-w-2xl space-y-6">
+  {% if not engin %}
+    <p class="carte p-8 text-center text-sm text-muted">Aucun engin ne vous est affecté. Demandez au propriétaire de vous ajouter avec votre numéro.</p>
+  {% else %}
+  <div class="verdict verdict-{{ engin.statut }} rounded-xl p-8 text-center">
+    <div class="flex justify-center">{% icone engin.statut|icone_statut 'size-16' %}</div>
+    <div class="mx-auto mt-2 w-fit rounded-xl bg-white/95 px-4 py-1" aria-hidden="true"><svg viewBox="0 0 {% if engin.type == 'tricycle' %}260 180{% else %}240 190{% endif %}" class="h-24">{% if engin.type == 'tricycle' %}{% include 'composants/vehicules/tricycle.html' %}{% else %}{% include 'composants/vehicules/moto.html' %}{% endif %}</svg></div>
+    <h1 class="mt-3 text-3xl font-extrabold">{{ engin.statut|libelle_statut }}</h1>
+    <p class="mt-2 text-sm">{{ conducteur.prenom }}, vous conduisez {% if engin.type == 'moto' %}la moto{% else %}le tricycle{% endif %} <strong class="whitespace-nowrap">{{ engin.plaque }}</strong></p>
+  </div>
+  <section class="carte">
+    <h2 class="sous-titre border-b border-line px-4 py-3">À faire</h2>
+    {% if engin.vole or engin.suspendu %}<p class="border-b border-line px-4 py-3 text-sm font-medium text-rouge">{{ engin.motifs.0 }}</p>{% endif %}
+    {% if a_faire %}{% include 'composants/pieces.html' with pieces=a_faire %}{% else %}<p class="px-4 py-6 text-center text-sm text-muted">Rien à renouveler dans les 30 prochains jours.</p>{% endif %}
+  </section>
+  <section class="carte p-5 text-center">
+    <h2 class="sous-titre">Mon QR</h2>
+    <div class="mx-auto mt-3 w-52 overflow-hidden rounded-md">{% qr url_qr %}</div>
+    <p class="mt-3 text-sm text-muted">Montrez-le à l’agent pendant un contrôle.</p>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

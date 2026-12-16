@@ -1,0 +1,16 @@
+{% extends 'coquille.html' %}
+{% block titre %}Signalements{% endblock %}
+{% block contenu %}
+<h1 class="titre mb-6">Signalements</h1>
+<div class="carte max-w-3xl divide-y divide-line">
+  {% for s in signalements %}
+    <article class="p-4">
+      <div class="flex flex-wrap items-center gap-2"><h2 class="sous-titre">{{ s.type }}</h2>{% if s.plaque %}<span class="plaque">{{ s.plaque }}</span>{% endif %}<span class="ml-auto text-xs text-muted">{{ s.cree_le|date:'d/m H:i' }}</span></div>
+      <p class="mt-2 text-sm">{{ s.description }}</p>
+      <div class="mt-2 flex items-center justify-between gap-3"><p class="text-xs text-muted">Signalé par {{ s.auteur }}</p>
+        {% if s.traite %}<span class="text-xs font-medium text-muted">Traité</span>{% else %}<form method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ s.id }}"><button class="btn-secondaire h-8 px-3">Marquer comme traité</button></form>{% endif %}
+      </div>
+    </article>
+  {% empty %}<p class="p-8 text-center text-sm text-muted">Aucun signalement.</p>{% endfor %}
+</div>
+{% endblock %}

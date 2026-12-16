@@ -1,0 +1,21 @@
+<ul class="divide-y divide-line">
+  {% for p in pieces %}
+    <li class="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+      <div class="min-w-0 flex-1 basis-48">
+        <p class="text-sm font-medium">{{ p.type.libelle }}</p>
+        <p class="text-xs text-muted">
+          {% if p.piece %}N° {{ p.piece.numero }}, expire le {{ p.piece.expiration|date:'d/m/Y' }}{% else %}Aucun document déposé{% endif %}
+          {% if p.piece.motif_rejet %}. Motif du rejet : {{ p.piece.motif_rejet }}{% endif %}
+        </p>
+      </div>
+      {% if p.en_attente %}<span class="rounded bg-subtle px-2 py-1 text-xs font-medium">En attente de validation</span>{% endif %}
+      {% if p.niveau == 'vert' %}{% pastille 'vert' 'Valide' %}
+      {% elif p.niveau == 'orange' %}{% pastille 'orange' %}
+      {% elif p.piece.statut == 'soumis' %}
+      {% elif p.piece.statut == 'rejete' %}{% if p.type.feminin %}{% pastille 'rouge' 'Rejetée' %}{% else %}{% pastille 'rouge' 'Rejeté' %}{% endif %}
+      {% elif p.piece %}{% if p.type.feminin %}{% pastille 'rouge' 'Expirée' %}{% else %}{% pastille 'rouge' 'Expiré' %}{% endif %}
+      {% else %}{% if p.type.feminin %}{% pastille 'rouge' 'Manquante' %}{% else %}{% pastille 'rouge' 'Manquant' %}{% endif %}{% endif %}
+      {% if depot and p.niveau != 'vert' and not p.en_attente %}<a class="lien text-sm" href="{% url 'deposer_document' engin.id %}?type={{ p.type.code }}">Déposer</a>{% endif %}
+    </li>
+  {% endfor %}
+</ul>

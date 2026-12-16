@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block classe_corps %}appli-page{% endblock %}
+{% block corps %}
+<div class="flex">
+  <div id="menu" class="sans-impression fixed inset-0 z-[1200] hidden lg:fixed lg:inset-y-auto lg:bottom-0 lg:left-0 lg:top-7 lg:z-40 lg:!block lg:w-64">
+    <button type="button" data-menu class="absolute inset-0 bg-black/40 lg:hidden" aria-label="Fermer le menu"></button>
+    <nav aria-label="Menu principal" class="absolute inset-y-0 left-0 flex w-72 max-w-[85%] flex-col gap-6 overflow-y-auto border-r border-line bg-surface px-3 py-4 lg:w-full lg:max-w-none lg:select-none">
+      <div class="px-2">{% include 'composants/marque.html' %}</div>
+      <div class="px-2">
+        <p class="text-sm font-semibold">{{ utilisateur }}</p>
+        <p class="text-xs text-muted">{{ role }}</p>
+      </div>
+      <ul class="space-y-0.5">
+        {% for e in menu %}
+          <li><a href="{{ e.url }}" {% if e.actif %}aria-current="page"{% endif %} class="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors {% if e.actif %}bg-subtle font-semibold text-fg{% else %}text-muted hover:bg-subtle hover:text-fg{% endif %}">{% icone e.icone %}{{ e.libelle }}</a></li>
+        {% endfor %}
+      </ul>
+      {% if roles %}<div class="mt-auto">
+        <p class="mb-1.5 px-2.5 text-xs font-medium text-muted">Voir la démonstration comme</p>
+        <ul class="space-y-0.5">
+          {% for r in roles %}
+            <li><a href="{{ r.url }}" class="block rounded-md px-2.5 py-1.5 text-sm {% if r.actif %}font-semibold{% else %}text-muted hover:bg-subtle hover:text-fg{% endif %}">{{ r.libelle }}</a></li>
+          {% endfor %}
+        </ul>
+      </div>{% endif %}
+    </nav>
+  </div>
+  <div class="flex min-h-screen min-w-0 flex-1 flex-col lg:ml-64">
+    <header class="sans-impression z-[1100] max-lg:sticky max-lg:top-0 lg:fixed lg:left-64 lg:right-0 lg:top-7 flex h-14 items-center gap-3 border-b border-line bg-surface px-4">
+      <button type="button" data-menu aria-expanded="false" aria-controls="menu" class="rounded-md p-2 text-muted hover:bg-subtle lg:hidden" aria-label="Ouvrir le menu">{% icone 'menu' %}</button>
+      <p class="min-w-0 flex-1 truncate text-sm font-semibold lg:font-normal lg:text-muted">{{ role }}</p>
+      {% include 'composants/theme.html' %}
+      <form method="post" action="{% url 'deconnexion' %}">{% csrf_token %}<button class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-2 text-sm text-muted hover:bg-subtle hover:text-fg">{% icone 'log-out' %}<span class="hidden sm:inline">Se déconnecter</span></button></form>
+    </header>
+    <main class="apparait mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:pt-20">
+      {% include 'composants/messages.html' %}
+      {% block contenu %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}

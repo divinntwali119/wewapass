@@ -1,0 +1,32 @@
+{% extends 'coquille.html' %}
+{% load static %}
+{% block titre %}Scanner{% endblock %}
+{% block contenu %}
+<div class="mx-auto max-w-md space-y-5">
+  <h1 class="titre">Contrôler un engin</h1>
+  <div class="carte p-4 text-center">
+    <div id="camera" class="overflow-hidden rounded-md"></div>
+    <div class="cadre mb-4" aria-hidden="true">{% icone 'qr-code' 'size-20' %}</div>
+    <button type="button" id="bouton-camera" class="btn-principal h-16 w-full text-base">{% icone 'camera' 'size-6' %}Scanner un QR</button>
+    <p id="etat" role="status" class="mt-3 text-sm text-muted">Votre position est enregistrée à chaque scan, jamais en dehors.</p>
+  </div>
+  <form id="form-scan" method="post" class="carte p-4">
+    {% csrf_token %}
+    <label class="libelle" for="code">Ou saisissez le code du QR</label>
+    <div class="flex gap-2"><input id="code" name="code" class="champ" autocomplete="off" required><button class="btn-secondaire">Vérifier</button></div>
+    {% if erreur %}{% include 'composants/erreur.html' with message='Saisissez un code.' %}{% endif %}
+    <input type="hidden" name="lat"><input type="hidden" name="lon"><input type="hidden" name="precision">
+  </form>
+  <div class="carte p-4">
+    <p class="text-sm font-medium">Démonstration : essayer sans carte imprimée</p>
+    <div class="mt-3 grid grid-cols-2 gap-2">
+      {% for statut, e in exemples.items %}<button type="button" data-code="{{ e.code }}" class="btn-secondaire justify-start"><span class="point point-{{ statut }}"></span>{{ statut|libelle_statut }}</button>{% endfor %}
+      <button type="button" data-code="faux-qr" class="btn-secondaire justify-start"><span class="point point-inconnu"></span>Faux QR</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'vendor/html5-qrcode.min.js' %}"></script>
+<script src="{% static 'js/scan.js' %}"></script>
+{% endblock %}

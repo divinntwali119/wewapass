@@ -1,0 +1,16 @@
+{% if controles %}
+<ul class="divide-y divide-line">
+  {% for c in controles %}
+    <li class="flex items-center gap-3 px-4 py-3">
+      <span class="point point-{{ c.statut }}" aria-hidden="true"></span>
+      <div class="min-w-0 flex-1">
+        <p class="text-sm font-medium">{{ c.plaque }}{% if c.statut != 'inconnu' %}, {{ c.statut|libelle_statut|lower }}{% endif %}</p>
+        <p class="truncate text-xs text-muted">{{ c.motifs|join:', '|default:'Aucun document en défaut' }}</p>
+      </div>
+      <p class="text-right text-xs text-muted">{{ c.quand|date:'d/m H:i' }}<br>{{ c.agent }}</p>
+    </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="px-4 py-8 text-center text-sm text-muted">Aucun contrôle pour le moment.</p>
+{% endif %}

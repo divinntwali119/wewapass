@@ -1,0 +1,40 @@
+from django.contrib import admin
+from django.urls import path
+
+from interface import vues_agent, vues_gestionnaire, vues_publiques, vues_usagers
+
+urlpatterns = [
+    path('', vues_publiques.accueil, name='accueil'),
+    path('inscription/', vues_publiques.inscription, name='inscription'),
+    path('connexion/', vues_publiques.connexion, name='connexion'),
+    path('deconnexion/', vues_publiques.deconnexion, name='deconnexion'),
+    path('demo/<str:role>/', vues_publiques.demo, name='demo'),
+    path('gestion-interne/', admin.site.urls),
+    path('v/<str:code>/', vues_publiques.verification, name='verification'),
+
+    path('proprietaire/', vues_usagers.mes_engins, name='mes_engins'),
+    path('proprietaire/ajouter/', vues_usagers.ajouter_engin, name='ajouter_engin'),
+    path('proprietaire/engin/<int:pk>/', vues_usagers.engin, name='engin'),
+    path('proprietaire/engin/<int:pk>/conducteur/', vues_usagers.changer_conducteur, name='changer_conducteur'),
+    path('proprietaire/engin/<int:pk>/vol/', vues_usagers.vol, name='vol'),
+    path('proprietaire/engin/<int:pk>/document/', vues_usagers.deposer_document, name='deposer_document'),
+    path('proprietaire/engin/<int:pk>/carte/', vues_usagers.carte_qr, name='carte_qr'),
+    path('conducteur/', vues_usagers.mon_statut, name='mon_statut'),
+    path('conducteur/controles/', vues_usagers.mes_controles, name='mes_controles'),
+    path('conducteur/permis/', vues_usagers.deposer_permis, name='deposer_permis'),
+    path('documents/<int:pk>/fichier/', vues_usagers.fichier_document, name='fichier_document'),
+    path('conducteur/signaler/', vues_usagers.signaler, name='signaler'),
+
+    path('agent/', vues_agent.scanner, name='scanner'),
+    path('agent/resultat/<int:pk>/', vues_agent.resultat, name='resultat'),
+    path('agent/historique/', vues_agent.historique, name='historique'),
+
+    path('supervision/', vues_gestionnaire.tableau, name='tableau'),
+    path('supervision/documents/', vues_gestionnaire.file_validation, name='file_validation'),
+    path('supervision/documents/<int:pk>/', vues_gestionnaire.fiche_document, name='fiche_document'),
+    path('supervision/engins/', vues_gestionnaire.engins, name='engins'),
+    path('supervision/engins/<int:pk>/', vues_gestionnaire.engin, name='engin_supervision'),
+    path('supervision/signalements/', vues_gestionnaire.signalements, name='signalements'),
+    path('supervision/carte/', vues_gestionnaire.carte, name='carte'),
+    path('api/scans/', vues_gestionnaire.api_scans, name='api_scans'),
+]

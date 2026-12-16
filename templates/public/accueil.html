@@ -1,0 +1,212 @@
+{% extends 'public/base_public.html' %}
+{% load static %}
+{% block titre %}Accueil{% endblock %}
+{% block entete_classes %}nuit{% endblock %}
+{% block pleine_largeur %}
+<section class="nuit hero">
+  <div class="hero-image">
+    <img src="{% static 'img/hero-1280.webp' %}" srcset="{% static 'img/hero-768.webp' %} 768w, {% static 'img/hero-1280.webp' %} 1280w" sizes="100vw" width="1280" height="720" alt="Une moto-taxi, un taxi jaune et un tricycle bleu sur un boulevard de Kinshasa, à la tombée de la nuit" fetchpriority="high">
+    <p class="hero-badge"><span class="immat immat-vert"><b>1234 AB/01</b><span>En règle</span></span></p>
+  </div>
+  <div class="hero-texte">
+    <div class="mx-auto w-full max-w-6xl px-5">
+      <div class="max-w-xl">
+        <h1 class="titre-hero">Un scan, et la route continue.</h1>
+        <p class="chapo">Wewa Pass range tous les papiers de votre moto ou tricycle derrière un seul QR. L’agent scanne, voit la réponse, et vous repartez.</p>
+        <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+          <a href="{% url 'inscription' %}" class="btn h-12 bg-white px-6 text-black hover:bg-white/85">Créer mon compte</a>
+          <a href="{% if mode_demo %}{% url 'demo' 'proprietaire' %}{% else %}{% url 'connexion' %}{% endif %}" class="btn h-12 border-white/35 px-6 text-white hover:bg-white/10">Voir la démonstration</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-16 sm:py-24" aria-labelledby="titre-rue">
+  <div class="mx-auto max-w-6xl px-5">
+    <div class="entete-section">
+      <h2 id="titre-rue" class="titre-section">Pensé pour la route à Kinshasa</h2>
+      <p class="chapo">Le même QR sert au passager, au conducteur et au propriétaire.</p>
+    </div>
+    <div class="mt-12 space-y-16 sm:mt-16 lg:space-y-24">
+      <article class="scene">
+        <div class="scene-image">
+          <img src="{% static 'img/scan-1280.webp' %}" srcset="{% static 'img/scan-640.webp' %} 640w, {% static 'img/scan-1280.webp' %} 1280w" sizes="(min-width: 1024px) 640px, 100vw" width="1280" height="720" alt="Une femme scanne avec son téléphone le QR collé sur une moto rouge, sous le regard du conducteur" class="photo" loading="lazy">
+          <div class="puce"><span class="immat immat-vert"><b>1234 AB/01</b><span>En règle</span></span></div>
+        </div>
+        <div class="scene-texte">
+          <h3>Le passager vérifie avant de monter</h3>
+          <p>Il scanne le QR collé sur la moto avec son téléphone, sans créer de compte.</p>
+          <ul>
+          <li>{% icone 'circle-check' 'size-5 shrink-0' %}<span>Type d’engin, plaque et prénom du conducteur</span></li>
+          <li>{% icone 'circle-check' 'size-5 shrink-0' %}<span>En règle ou pas, en un coup d’œil</span></li>
+          <li>{% icone 'circle-check' 'size-5 shrink-0' %}<span>Aucun numéro de document ni de téléphone</span></li>
+          </ul>
+          {% if code_demo %}<a href="{% url 'verification' code_demo %}" class="btn-secondaire h-11 px-5">Voir ce que le passager voit {% icone 'arrow-right' 'size-4' %}</a>{% endif %}
+        </div>
+      </article>
+      <article class="scene scene-inverse">
+        <div class="scene-image">
+          <img src="{% static 'img/motard-1280.webp' %}" srcset="{% static 'img/motard-640.webp' %} 640w, {% static 'img/motard-1280.webp' %} 1280w" sizes="(min-width: 1024px) 640px, 100vw" width="1280" height="720" alt="Un conducteur de moto-taxi casqué, en gilet bleu, sur une avenue au coucher du soleil" class="photo" loading="lazy">
+          <div class="puce"><span class="immat immat-vert"><b>1234 AB/01</b><span>Rien à renouveler sous 30 jours</span></span></div>
+        </div>
+        <div class="scene-texte">
+          <h3>Le conducteur sait avant d’être arrêté</h3>
+          <p>Son écran lui dit ce qui expire bientôt, et garde la trace des contrôles.</p>
+          <ul>
+          <li>{% icone 'circle-check' 'size-5 shrink-0' %}<span>Son statut et ce qu’il reste à faire</span></li>
+          <li>{% icone 'circle-check' 'size-5 shrink-0' %}<span>Son QR à montrer à l’agent</span></li>
+          <li>{% icone 'circle-check' 'size-5 shrink-0' %}<span>L’historique des contrôles et le signalement d’un abus</span></li>
+          </ul>
+          <a href="{% if mode_demo %}{% url 'demo' 'conducteur' %}{% else %}{% url 'connexion' %}{% endif %}" class="btn-secondaire h-11 px-5">Ouvrir l’espace conducteur {% icone 'arrow-right' 'size-4' %}</a>
+        </div>
+      </article>
+      <article class="scene">
+        <div class="scene-image">
+          <img src="{% static 'img/proprietaire-1280.webp' %}" srcset="{% static 'img/proprietaire-640.webp' %} 640w, {% static 'img/proprietaire-1280.webp' %} 1280w" sizes="(min-width: 1024px) 640px, 100vw" width="1280" height="720" alt="Un homme debout entre un tricycle bleu et un taxi jaune" class="photo" loading="lazy">
+          <div class="puce puce-liste"><span class="immat immat-vert"><b>1234 AB/01</b><span>En règle</span></span><span class="immat immat-orange"><b>2087 CD/01</b><span>Expire bientôt</span></span><span class="immat immat-rouge"><b>3311 EF/01</b><span>Pas en règle</span></span><span class="immat immat-rouge"><b>4570 GH/01</b><span>Pas en règle</span></span></div>
+        </div>
+        <div class="scene-texte">
+          <h3>Le propriétaire garde l’œil sur ses engins</h3>
+          <p>Motos, tricycles et taxis tiennent dans une seule liste, avec la couleur de leur situation.</p>
+          <ul>
+          <li>{% icone 'circle-check' 'size-5 shrink-0' %}<span>Les documents et leurs dates d’expiration</span></li>
+          <li>{% icone 'circle-check' 'size-5 shrink-0' %}<span>Le conducteur affecté à chaque engin</span></li>
+          <li>{% icone 'circle-check' 'size-5 shrink-0' %}<span>La déclaration de vol et la carte QR à imprimer</span></li>
+          </ul>
+          <a href="{% if mode_demo %}{% url 'demo' 'proprietaire' %}{% else %}{% url 'connexion' %}{% endif %}" class="btn-secondaire h-11 px-5">Ouvrir l’espace propriétaire {% icone 'arrow-right' 'size-4' %}</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="fonctionnement" class="scroll-mt-16 py-16 sm:py-24">
+  <div class="mx-auto max-w-6xl px-5">
+    <div class="entete-section">
+      <h2 class="titre-section">En règle en trois étapes</h2>
+      <p class="chapo">Du premier document déposé au QR collé sur l’engin.</p>
+    </div>
+    <ol class="mt-10 grid gap-5 md:grid-cols-3">
+      <li class="carte-grande"><span class="numero">1</span><span class="mt-8 block">{% icone 'file-up' 'size-8' %}</span><h3 class="mt-4 text-xl font-semibold">Déposez vos papiers</h3><p class="mt-2 text-sm leading-relaxed text-muted">Permis, vignette, assurance, contrôle technique, taxes : une photo de chaque document et sa date d’expiration.</p></li>
+      <li class="carte-grande"><span class="numero">2</span><span class="mt-8 block">{% icone 'file-check' 'size-8' %}</span><h3 class="mt-4 text-xl font-semibold">Le gestionnaire valide</h3><p class="mt-2 text-sm leading-relaxed text-muted">Chaque document est vérifié en ligne. S’il est refusé, la raison est écrite et vous savez quoi corriger.</p></li>
+      <li class="carte-grande"><span class="numero">3</span><span class="mt-8 block">{% icone 'qr-code' 'size-8' %}</span><h3 class="mt-4 text-xl font-semibold">Collez votre QR</h3><p class="mt-2 text-sm leading-relaxed text-muted">Imprimez la carte de l’engin. Elle reste la même quand vous renouvelez un document.</p></li>
+    </ol>
+  </div>
+</section>
+
+{% if controles_demo %}
+<section id="reponses" class="scroll-mt-16 border-y border-line bg-surface py-16 sm:py-24">
+  <div class="mx-auto max-w-6xl px-5">
+    <div class="entete-section">
+      <h2 class="titre-section">Au contrôle, trois réponses possibles</h2>
+      <p class="chapo">Choisissez une plaque : voici ce que l’agent lit après le scan.</p>
+    </div>
+    <div class="mx-auto mt-10 max-w-4xl">
+      <div class="onglets" role="group" aria-label="Engin à contrôler">
+        {% for c in controles_demo %}<button type="button" class="onglet onglet-{{ c.engin.statut }}" data-verdict="{{ c.engin.statut }}" aria-pressed="{{ forloop.first|yesno:'true,false' }}"><b>{{ c.engin.plaque }}</b><span>{{ c.engin.statut|libelle_statut }}</span></button>{% endfor %}
+      </div>
+      <div class="pile" aria-live="polite">
+        {% for c in controles_demo %}
+        <article class="fiche" data-ecran="{{ c.engin.statut }}"{% if not forloop.first %} hidden{% endif %}>
+          <div class="fiche-image">
+            <img src="{% static c.image %}" srcset="{% static c.image_mobile %} 640w, {% static c.image %} 1280w" sizes="(min-width: 960px) 896px, 100vw" width="1280" height="720" alt="{{ c.alt }}" loading="lazy">
+          </div>
+          <header class="fiche-reponse verdict verdict-{{ c.engin.statut }}">
+            <div>
+              <p class="fiche-mot">{{ c.engin.statut|libelle_statut }}</p>
+              <p class="mt-2 text-sm font-medium">{{ c.valides|length }} documents valides sur {{ c.total }}</p>
+            </div>
+            <p class="fiche-qui"><strong>{{ c.engin.conducteur_info.prenom }} {{ c.engin.conducteur_info.nom }}</strong><span>{{ c.engin.marque }}, {{ c.engin.couleur|lower }}, {{ c.engin.plaque }}</span></p>
+          </header>
+          {% if c.problemes %}
+          <ul class="fiche-defauts">
+            {% for p in c.problemes %}
+            <li class="defaut-{{ p.niveau }}">
+              <span class="text-base font-semibold">{{ p.type.libelle }}</span>
+              <strong>{{ p.delai }}</strong>
+              {% if p.piece %}<small>Échéance du {{ p.piece.expiration|date:'d/m/Y' }}, n° {{ p.piece.numero }}</small>{% endif %}
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p class="px-6 pt-5 text-base font-semibold sm:px-8">Rien à signaler, l’engin peut repartir.</p>
+          {% endif %}
+          <div class="fiche-valides">
+            <h3>Documents valides</h3>
+            <ul>{% for p in c.valides %}<li>{% icone 'circle-check' 'size-4 text-vert' %}<span>{{ p.type.libelle }}</span><time>{{ p.piece.expiration|date:'d/m/y' }}</time></li>{% endfor %}</ul>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endif %}
+<section id="espaces" class="scroll-mt-16 py-16 sm:py-24">
+  <div class="mx-auto max-w-6xl px-5">
+    <div class="entete-section">
+      <h2 class="titre-section">Chacun son espace</h2>
+      <p class="chapo">Quatre écrans de la démonstration, tels qu’ils sont aujourd’hui.</p>
+    </div>
+    <div class="mt-10 grid gap-5 md:grid-cols-2">
+      <a href="{% if mode_demo %}{% url 'demo' 'proprietaire' %}{% else %}{% url 'connexion' %}{% endif %}" class="espace">
+        <span class="espace-vue"><img src="{% static 'img/ecran-proprietaire.webp' %}" width="864" height="503" alt="Liste des quatre engins avec leur statut" class="dark:hidden vue-bureau" loading="lazy"><img src="{% static 'img/ecran-proprietaire-sombre.webp' %}" width="864" height="503" alt="Liste des quatre engins avec leur statut" class="hidden dark:block vue-bureau" loading="lazy"></span>
+        <span class="espace-texte">
+          <h3>Propriétaire</h3>
+          <span class="espace-desc">Gérez vos engins, affectez un conducteur, déclarez un vol.</span>
+          <span class="espace-lien">Ouvrir cet espace {% icone 'arrow-right' 'size-4' %}</span>
+        </span>
+      </a>
+      <a href="{% if mode_demo %}{% url 'demo' 'conducteur' %}{% else %}{% url 'connexion' %}{% endif %}" class="espace">
+        <span class="espace-vue"><img src="{% static 'img/ecran-conducteur.webp' %}" width="780" height="1384" alt="Écran du conducteur : en règle, rien à renouveler" class="dark:hidden vue-tel" loading="lazy"><img src="{% static 'img/ecran-conducteur-sombre.webp' %}" width="780" height="1384" alt="Écran du conducteur : en règle, rien à renouveler" class="hidden dark:block vue-tel" loading="lazy"></span>
+        <span class="espace-texte">
+          <h3>Conducteur</h3>
+          <span class="espace-desc">Sachez ce qui expire avant d’être arrêté, et gardez la trace de chaque contrôle.</span>
+          <span class="espace-lien">Ouvrir cet espace {% icone 'arrow-right' 'size-4' %}</span>
+        </span>
+      </a>
+      <a href="{% if mode_demo %}{% url 'demo' 'agent' %}{% else %}{% url 'connexion' %}{% endif %}" class="espace">
+        <span class="espace-vue"><img src="{% static 'img/ecran-agent.webp' %}" width="780" height="1384" alt="Écran de l’agent avec le cadre et le bouton de scan" class="dark:hidden vue-tel" loading="lazy"><img src="{% static 'img/ecran-agent-sombre.webp' %}" width="780" height="1384" alt="Écran de l’agent avec le cadre et le bouton de scan" class="hidden dark:block vue-tel" loading="lazy"></span>
+        <span class="espace-texte">
+          <h3>Agent de contrôle</h3>
+          <span class="espace-desc">Scannez et lisez la réponse en plein écran. Votre nom et l’heure sont enregistrés.</span>
+          <span class="espace-lien">Ouvrir cet espace {% icone 'arrow-right' 'size-4' %}</span>
+        </span>
+      </a>
+      <a href="{% if mode_demo %}{% url 'demo' 'gestionnaire' %}{% else %}{% url 'connexion' %}{% endif %}" class="espace">
+        <span class="espace-vue"><img src="{% static 'img/ecran-supervision.webp' %}" width="864" height="503" alt="Tableau de bord avec l’état du parc de véhicules" class="dark:hidden vue-bureau" loading="lazy"><img src="{% static 'img/ecran-supervision-sombre.webp' %}" width="864" height="503" alt="Tableau de bord avec l’état du parc de véhicules" class="hidden dark:block vue-bureau" loading="lazy"></span>
+        <span class="espace-texte">
+          <h3>Gestionnaire</h3>
+          <span class="espace-desc">Validez les documents et suivez les contrôles sur la carte de Kinshasa.</span>
+          <span class="espace-lien">Ouvrir cet espace {% icone 'arrow-right' 'size-4' %}</span>
+        </span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section id="questions" class="scroll-mt-16 pb-16 sm:pb-24">
+  <div class="mx-auto max-w-3xl px-5">
+    <div class="entete-section">
+      <h2 class="titre-section">Questions fréquentes</h2>
+      <p class="chapo">Ce qu’on demande avant de commencer.</p>
+    </div>
+    <div class="mt-8 space-y-3">
+      <details class="question"><summary>Le statut affiché a-t-il une valeur officielle ?</summary><p>Pas encore. Cette version est une démonstration destinée à l’administration et aux associations de wewas.</p></details>
+      <details class="question"><summary>Faut-il réimprimer le QR après un renouvellement ?</summary><p>Non. Le QR identifie l’engin et le statut est calculé au moment du scan.</p></details>
+      <details class="question"><summary>Qu’est-ce qu’un passager voit en scannant ?</summary><p>Le type d’engin, la plaque, le prénom du conducteur et s’il est en règle. Aucun numéro de document ni de téléphone.</p></details>
+      <details class="question"><summary>La position de l’agent est-elle suivie ?</summary><p>Non. Elle est prise uniquement au moment d’un scan.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="nuit py-16 text-center">
+  <div class="mx-auto max-w-2xl px-5">
+    <h2 class="titre-section">Essayez avec des données fictives</h2>
+    <p class="mt-3 text-muted">Ajoutez une moto, scannez-la, regardez le point apparaître sur la carte.</p>
+    <a href="{% if mode_demo %}{% url 'demo' 'proprietaire' %}{% else %}{% url 'connexion' %}{% endif %}" class="btn mt-8 h-12 bg-white px-6 text-black hover:bg-white/85">Voir la démonstration</a>
+  </div>
+</section>
+{% endblock %}

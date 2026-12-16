@@ -1,0 +1,11 @@
+{% extends 'coquille.html' %}
+{% block titre %}Signaler un abus{% endblock %}
+{% block contenu %}
+<h1 class="titre mb-6">Signaler un abus</h1>
+<form method="post" novalidate class="carte max-w-xl space-y-4 p-6">
+  {% csrf_token %}
+  <div><label class="libelle" for="type">Motif</label><select id="type" name="type" class="champ">{% for valeur, libelle in types %}<option value="{{ valeur }}" {% if saisie.type == valeur %}selected{% endif %}>{{ libelle }}</option>{% endfor %}</select>{% include 'composants/erreur.html' with message=erreurs.type %}</div>
+  <div><label class="libelle" for="description">Ce qui s’est passé</label><textarea id="description" name="description" class="champ" maxlength="1000" {% if erreurs.description %}aria-invalid="true"{% endif %}>{{ saisie.description }}</textarea>{% include 'composants/erreur.html' with message=erreurs.description %}</div>
+  <button class="btn-principal">Envoyer le signalement</button>
+</form>
+{% endblock %}

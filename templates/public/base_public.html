@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block corps %}
+<div class="site">
+<header class="entete {% block entete_classes %}{% endblock %}">
+  <div class="mx-auto flex h-16 w-full max-w-6xl items-center gap-2 px-4 sm:px-5">
+    {% include 'composants/marque.html' %}
+    <nav aria-label="Sections du site" class="ml-8 hidden gap-6 text-sm text-muted lg:flex">
+      {% include 'composants/sections.html' %}
+    </nav>
+    <div class="ml-auto flex items-center gap-1 sm:gap-2">
+      {% include 'composants/theme.html' %}
+      <a href="{% url 'connexion' %}" class="btn-secondaire hidden sm:inline-flex">Se connecter</a>
+      <button type="button" data-menu class="rounded-md p-2 text-muted hover:bg-subtle hover:text-fg lg:hidden" aria-label="Menu" aria-controls="menu" aria-expanded="false">{% icone 'menu' 'size-5' %}</button>
+    </div>
+  </div>
+  <nav id="menu" aria-label="Menu" class="menu hidden lg:hidden">
+    {% include 'composants/sections.html' %}
+    <a href="{% url 'inscription' %}">Créer un compte</a>
+    <a href="{% url 'connexion' %}">Se connecter</a>
+  </nav>
+</header>
+<main class="flex-1">{% block pleine_largeur %}<div class="mx-auto w-full max-w-5xl px-5 pb-16">{% block contenu %}{% endblock %}</div>{% endblock %}</main>
+<footer class="pied">
+  <div class="mx-auto max-w-6xl px-5">
+    <div class="pied-grille">
+      <div class="col-span-2 md:col-span-1">
+        {% include 'composants/marque.html' %}
+        <p class="mt-3 max-w-xs text-sm text-muted">Les papiers de votre moto ou tricycle derrière un seul QR. Un projet DUNIA, à Kinshasa.</p>
+      </div>
+      <nav aria-label="Découvrir">
+        <h2>Découvrir</h2>
+        {% include 'composants/sections.html' %}
+      </nav>
+      <nav aria-label="Les espaces">
+        <h2>Les espaces</h2>
+        <a href="{% if mode_demo %}{% url 'demo' 'proprietaire' %}{% else %}{% url 'connexion' %}{% endif %}">Propriétaire</a>
+        <a href="{% if mode_demo %}{% url 'demo' 'conducteur' %}{% else %}{% url 'connexion' %}{% endif %}">Conducteur</a>
+        <a href="{% if mode_demo %}{% url 'demo' 'agent' %}{% else %}{% url 'connexion' %}{% endif %}">Agent de contrôle</a>
+        <a href="{% if mode_demo %}{% url 'demo' 'gestionnaire' %}{% else %}{% url 'connexion' %}{% endif %}">Gestionnaire</a>
+      </nav>
+      <nav aria-label="Compte">
+        <h2>Compte</h2>
+        <a href="{% url 'inscription' %}">Créer un compte</a>
+        <a href="{% url 'connexion' %}">Se connecter</a>
+        {% if code_demo %}<a href="{% url 'verification' code_demo %}">Exemple de scan</a>{% endif %}
+      </nav>
+    </div>
+    <div class="pied-bas">
+      <p>© {% now 'Y' %} DUNIA. Démonstration, sans valeur officielle.</p>
+      <a href="#" class="inline-block self-start py-2 hover:text-fg">Revenir en haut</a>
+    </div>
+  </div>
+</footer>
+</div>
+{% endblock %}

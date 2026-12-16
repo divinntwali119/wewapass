@@ -1,0 +1,7 @@
+{% extends 'coquille.html' %}
+{% block titre %}Mes scans{% endblock %}
+{% block contenu %}
+<h1 class="titre">Mes scans</h1>
+<p class="mb-6 mt-1 text-sm text-muted">Les 30 derniers, matricule {{ agent.matricule }}.</p>
+<div class="carte max-w-3xl">{% include 'composants/controles.html' %}</div>
+{% endblock %}

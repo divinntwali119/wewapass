@@ -1,0 +1,20 @@
+{% extends 'coquille.html' %}
+{% block titre %}Carte {{ engin.plaque }}{% endblock %}
+{% block contenu %}
+<div class="sans-impression mb-6 flex flex-wrap items-center gap-3">
+  <a href="{% url 'engin' engin.id %}" class="btn-secondaire">{% icone 'arrow-left' %}Retour</a>
+  <button type="button" data-imprimer class="btn-principal">{% icone 'printer' %}Imprimer ou enregistrer en PDF</button>
+</div>
+<div class="mx-auto w-[86mm] max-w-full overflow-hidden rounded-xl border-2 border-black bg-white text-black">
+  <div class="flex items-center justify-between bg-black px-3 py-2 text-white"><span class="text-sm font-extrabold">Wewa Pass</span><span class="text-xs">District {{ engin.district }}</span></div>
+  <div class="flex items-center gap-3 p-3">
+    <div class="w-32 shrink-0">{% qr url_qr %}</div>
+    <div class="min-w-0">
+      <p class="text-xl font-extrabold tracking-wider">{{ engin.plaque }}</p>
+      <p class="mt-1 text-sm font-semibold">{% if engin.conducteur_info %}{{ engin.conducteur_info.prenom }} {{ engin.conducteur_info.nom }}{% else %}Sans conducteur{% endif %}</p>
+      <p class="text-xs">{{ engin.marque }}</p>
+    </div>
+  </div>
+  <p class="border-t border-black px-3 py-1 text-center text-[10px]">Démonstration, sans valeur officielle</p>
+</div>
+{% endblock %}

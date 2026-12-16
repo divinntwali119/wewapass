@@ -1,0 +1,20 @@
+{% extends 'coquille.html' %}
+{% block titre %}Engins{% endblock %}
+{% block contenu %}
+<h1 class="titre mb-6">Engins</h1>
+<form method="get" class="mb-4 grid gap-2 sm:grid-cols-4">
+  <input name="q" class="champ" placeholder="Plaque ou conducteur" aria-label="Plaque ou conducteur" value="{{ filtre.q }}">
+  <select name="statut" class="champ" aria-label="Statut"><option value="">Tous les statuts</option><option value="vert" {% if filtre.statut == 'vert' %}selected{% endif %}>En règle</option><option value="orange" {% if filtre.statut == 'orange' %}selected{% endif %}>Expire bientôt</option><option value="rouge" {% if filtre.statut == 'rouge' %}selected{% endif %}>Pas en règle</option></select>
+  <select name="district" class="champ" aria-label="District"><option value="">Tous les districts</option>{% for d in districts %}<option {% if filtre.district == d %}selected{% endif %}>{{ d }}</option>{% endfor %}</select>
+  <button class="btn-secondaire">{% icone 'search' %}Filtrer</button>
+</form>
+<div class="carte overflow-x-auto">
+  <table class="table">
+    <thead><tr><th scope="col">Plaque</th><th scope="col">Conducteur</th><th scope="col">District</th><th scope="col">Statut</th></tr></thead>
+    <tbody>
+      {% for e in engins %}<tr><td><a class="plaque hover:bg-subtle" href="{% url 'engin_supervision' e.id %}">{{ e.plaque }}</a></td><td class="whitespace-nowrap">{% if e.conducteur_info %}{{ e.conducteur_info.prenom }} {{ e.conducteur_info.nom }}{% else %}Aucun{% endif %}</td><td>{{ e.district }}</td><td>{% pastille e.statut %}</td></tr>
+      {% empty %}<tr><td colspan="4" class="text-center text-muted">Aucun engin ne correspond à ces filtres.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

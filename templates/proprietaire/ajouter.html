@@ -1,0 +1,15 @@
+{% extends 'coquille.html' %}
+{% block titre %}Ajouter un engin{% endblock %}
+{% block contenu %}
+<h1 class="titre mb-6">Ajouter un engin</h1>
+<form method="post" novalidate class="carte grid max-w-2xl gap-4 p-6 sm:grid-cols-2">
+  {% csrf_token %}
+  <div><label class="libelle" for="type">Type</label><select id="type" name="type" class="champ"><option value="moto">Moto</option><option value="tricycle" {% if saisie.type == 'tricycle' %}selected{% endif %}>Tricycle</option></select>{% include 'composants/erreur.html' with message=erreurs.type %}</div>
+  <div><label class="libelle" for="plaque">Plaque</label><input id="plaque" name="plaque" class="champ" value="{{ saisie.plaque }}" maxlength="20" {% if erreurs.plaque %}aria-invalid="true"{% endif %}>{% include 'composants/erreur.html' with message=erreurs.plaque %}</div>
+  <div class="sm:col-span-2"><label class="libelle" for="chassis">Numéro de châssis</label><input id="chassis" name="chassis" class="champ" value="{{ saisie.chassis }}" maxlength="30" {% if erreurs.chassis %}aria-invalid="true"{% endif %}>{% include 'composants/erreur.html' with message=erreurs.chassis %}</div>
+  <div><label class="libelle" for="marque">Marque et modèle</label><input id="marque" name="marque" class="champ" value="{{ saisie.marque }}" maxlength="40" {% if erreurs.marque %}aria-invalid="true"{% endif %}>{% include 'composants/erreur.html' with message=erreurs.marque %}</div>
+  <div><label class="libelle" for="couleur">Couleur</label><input id="couleur" name="couleur" class="champ" value="{{ saisie.couleur }}" maxlength="20" {% if erreurs.couleur %}aria-invalid="true"{% endif %}>{% include 'composants/erreur.html' with message=erreurs.couleur %}</div>
+  <div class="sm:col-span-2"><label class="libelle" for="district">District</label><select id="district" name="district" class="champ">{% for d in districts %}<option {% if saisie.district == d %}selected{% endif %}>{{ d }}</option>{% endfor %}</select>{% include 'composants/erreur.html' with message=erreurs.district %}</div>
+  <div class="flex gap-2 sm:col-span-2"><button class="btn-principal">Ajouter l’engin</button><a href="{% url 'mes_engins' %}" class="btn-secondaire">Annuler</a></div>
+</form>
+{% endblock %}

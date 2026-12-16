@@ -1,0 +1,13 @@
+{% extends 'coquille.html' %}
+{% block titre %}Documents à valider{% endblock %}
+{% block contenu %}
+<h1 class="titre mb-6">Documents à valider</h1>
+<div class="carte overflow-x-auto">
+  {% if documents %}
+  <table class="table">
+    <thead><tr><th scope="col">Document</th><th scope="col">Concerne</th><th scope="col">Déposé le</th><th scope="col"><span class="sr-only">Action</span></th></tr></thead>
+    <tbody>{% for d in documents %}<tr><td class="font-medium">{{ d.libelle }}</td><td class="whitespace-nowrap">{{ d.sujet }}</td><td>{{ d.depose_le|date:'d/m/Y' }}</td><td class="text-right"><a class="btn-secondaire h-8 px-3" href="{% url 'fiche_document' d.id %}">Examiner</a></td></tr>{% endfor %}</tbody>
+  </table>
+  {% else %}<p class="p-8 text-center text-sm text-muted">Aucun document n’attend votre validation.</p>{% endif %}
+</div>
+{% endblock %}

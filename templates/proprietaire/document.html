@@ -1,0 +1,15 @@
+{% extends 'coquille.html' %}
+{% block titre %}Déposer un document{% endblock %}
+{% block contenu %}
+<h1 class="titre">Déposer un document</h1>
+<p class="mb-6 mt-1 text-sm text-muted">Engin {{ engin.plaque }}. Le gestionnaire vérifie le document avant qu’il compte.</p>
+<form method="post" enctype="multipart/form-data" novalidate class="carte grid max-w-2xl gap-4 p-6 sm:grid-cols-2">
+  {% csrf_token %}
+  <div class="sm:col-span-2"><label class="libelle" for="type">Document</label><select id="type" name="type" class="champ">{% for t in types %}<option value="{{ t.code }}" {% if saisie.type == t.code %}selected{% endif %}>{{ t.libelle }}</option>{% endfor %}</select>{% include 'composants/erreur.html' with message=erreurs.type %}</div>
+  <div class="sm:col-span-2"><label class="libelle" for="numero">Numéro du document</label><input id="numero" name="numero" class="champ" value="{{ saisie.numero }}" maxlength="40" {% if erreurs.numero %}aria-invalid="true"{% endif %}>{% include 'composants/erreur.html' with message=erreurs.numero %}</div>
+  <div><label class="libelle" for="emission">Date d’émission</label><input id="emission" name="emission" type="date" class="champ" value="{{ saisie.emission }}" {% if erreurs.emission %}aria-invalid="true"{% endif %}>{% include 'composants/erreur.html' with message=erreurs.emission %}</div>
+  <div><label class="libelle" for="expiration">Date d’expiration</label><input id="expiration" name="expiration" type="date" class="champ" value="{{ saisie.expiration }}" {% if erreurs.expiration %}aria-invalid="true"{% endif %}>{% include 'composants/erreur.html' with message=erreurs.expiration %}</div>
+  <div class="sm:col-span-2"><label class="libelle" for="fichier">Photo ou PDF (5 Mo au plus)</label><input id="fichier" name="fichier" type="file" accept=".jpg,.jpeg,.png,.pdf" class="champ" {% if erreurs.fichier %}aria-invalid="true"{% endif %}>{% include 'composants/erreur.html' with message=erreurs.fichier %}</div>
+  <div class="flex gap-2 sm:col-span-2"><button class="btn-principal">Envoyer le document</button><a href="{% url 'engin' engin.id %}" class="btn-secondaire">Annuler</a></div>
+</form>
+{% endblock %}

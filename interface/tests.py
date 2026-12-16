@@ -1,0 +1,295 @@
+from datetime import date, timedelta
+from io import StringIO
+
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
+from django.test import TestCase, override_settings
+from django.urls import reverse
+from django.utils import timezone
+
+from certification import emission, signature
+from comptes.models import JournalAudit, Utilisateur
+from controles.models import Controle
+from documents.models import Document
+from engins.models import Engin
+from notifications.models import Rappel
+from notifications.rappels import envoyer_rappels
+from notifications.sms import EnvoyeurConsole
+
+DEMO = {'proprietaire': '+243810000001', 'conducteur': '+243820000011', 'agent': '+243830000001',
+        'gestionnaire': '+243840000001'}
+MDP = 'demo-wewa-2026'
+PNG = b'\x89PNG\r\n\x1a\n' + b'0' * 50
+
+
+@override_settings(CLE_SIGNATURE=signature.nouvelle_cle(), MODE_DEMO=True)
+class Base(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        call_command('charger_demo', stdout=StringIO())
+
+    def entrer(self, role):
+        self.client.logout()
+        assert self.client.login(username=DEMO[role], password=MDP)
+
+    def engin(self, plaque):
+        return Engin.objects.get(plaque=plaque)
+
+
+class Authentification(Base):
+    def test_connexion_par_telephone(self):
+        r = self.client.post(reverse('connexion'), {'telephone': '0820 000 011', 'mot_de_passe': MDP})
+        self.assertRedirects(r, reverse('mon_statut'))
+
+    def test_mauvais_mot_de_passe(self):
+        r = self.client.post(reverse('connexion'), {'telephone': DEMO['agent'], 'mot_de_passe': 'faux'})
+        self.assertContains(r, 'incorrect')
+
+    def test_next_externe_ignore(self):
+        r = self.client.post(reverse('connexion'), {'telephone': DEMO['agent'], 'mot_de_passe': MDP, 'next': 'https://evil.example/'})
+        self.assertRedirects(r, reverse('scanner'))
+
+    def test_inscription_cree_un_compte_et_connecte(self):
+        r = self.client.post(reverse('inscription'), {'prenom': 'Aimé', 'nom': 'Zola', 'telephone': '899 111 222',
+                                                      'mot_de_passe': 'Un-mot-de-passe-solide-9', 'role': 'conducteur', 'district': 'Funa'})
+        self.assertRedirects(r, reverse('mon_statut'))
+        self.assertTrue(Utilisateur.objects.filter(telephone='+243899111222', role='conducteur').exists())
+
+    def test_inscription_refuse_numero_pris_et_mot_de_passe_faible(self):
+        r = self.client.post(reverse('inscription'), {'prenom': 'A', 'nom': 'B', 'telephone': '810000001', 'mot_de_passe': 'abc', 'role': 'proprietaire'})
+        self.assertContains(r, 'déjà un compte')
+        r = self.client.post(reverse('inscription'), {'prenom': 'A', 'nom': 'B', 'telephone': '899000000', 'mot_de_passe': '12345678', 'role': 'proprietaire'})
+        self.assertEqual(Utilisateur.objects.filter(telephone='+243899000000').count(), 0)
+        self.assertEqual(r.status_code, 200)
+
+    def test_role_non_autorise_est_renvoye_chez_lui(self):
+        self.entrer('conducteur')
+        self.assertRedirects(self.client.get(reverse('tableau')), reverse('mon_statut'))
+        self.assertRedirects(self.client.get(reverse('api_scans')), reverse('mon_statut'))
+
+    def test_anonyme_renvoye_vers_connexion(self):
+        r = self.client.get(reverse('mes_engins'))
+        self.assertEqual(r.status_code, 302)
+        self.assertIn(reverse('connexion'), r['Location'])
+
+    def test_deconnexion_exige_post(self):
+        self.entrer('agent')
+        self.assertEqual(self.client.get(reverse('deconnexion')).status_code, 405)
+        self.client.post(reverse('deconnexion'))
+        self.assertEqual(self.client.get(reverse('scanner')).status_code, 302)
+
+    @override_settings(MODE_DEMO=False)
+    def test_demo_absente_hors_mode_demo(self):
+        self.assertEqual(self.client.get(reverse('demo', args=['agent'])).status_code, 404)
+
+    @override_settings(MODE_DEMO=True)
+    def test_demo_ouvre_le_compte_du_role(self):
+        self.assertRedirects(self.client.get(reverse('demo', args=['gestionnaire'])), reverse('tableau'))
+
+
+class PagesAccessibles(Base):
+    def test_chaque_espace_repond(self):
+        pages = {'proprietaire': ['mes_engins', 'ajouter_engin'], 'conducteur': ['mon_statut', 'mes_controles', 'deposer_permis', 'signaler'],
+                 'agent': ['scanner', 'historique'],
+                 'gestionnaire': ['tableau', 'file_validation', 'engins', 'signalements', 'carte', 'api_scans']}
+        for role, noms in pages.items():
+            self.entrer(role)
+            for nom in noms:
+                with self.subTest(role=role, page=nom):
+                    self.assertEqual(self.client.get(reverse(nom)).status_code, 200)
+
+    def test_pages_publiques(self):
+        for nom in ('accueil', 'connexion', 'inscription'):
+            self.assertEqual(self.client.get(reverse(nom)).status_code, 200)
+
+    def test_detail_engin_proprietaire(self):
+        self.entrer('proprietaire')
+        e = self.engin('1234 AB/01')
+        for nom in ('engin', 'deposer_document', 'carte_qr'):
+            self.assertEqual(self.client.get(reverse(nom, args=[e.id])).status_code, 200)
+
+
+class Isolation(Base):
+    def test_un_proprietaire_ne_voit_pas_l_engin_d_un_autre(self):
+        self.entrer('proprietaire')
+        autre = self.engin('4410 GH/01')   # appartient à un autre propriétaire
+        for nom in ('engin', 'deposer_document', 'carte_qr'):
+            self.assertEqual(self.client.get(reverse(nom, args=[autre.id])).status_code, 404)
+        self.assertEqual(self.client.post(reverse('vol', args=[autre.id]), {'vole': '1'}).status_code, 404)
+        autre.refresh_from_db()
+        self.assertFalse(autre.est_vole)
+
+    def test_liste_limitee_aux_engins_du_proprietaire(self):
+        self.entrer('proprietaire')
+        r = self.client.get(reverse('mes_engins'))
+        self.assertContains(r, '1234 AB/01')
+        self.assertNotContains(r, '4410 GH/01')
+
+    def test_un_agent_ne_voit_pas_le_scan_d_un_autre(self):
+        autre = Utilisateur.objects.create_user('+243830000009', 'x', nom='Z', prenom='Y', role='agent')
+        c = Controle.objects.create(agent=autre, statut_constate='vert')
+        self.entrer('agent')
+        self.assertEqual(self.client.get(reverse('resultat', args=[c.id])).status_code, 404)
+
+    def test_fichier_reserve_aux_personnes_autorisees(self):
+        self.entrer('proprietaire')
+        e = self.engin('1234 AB/01')
+        r = self.client.post(reverse('deposer_document', args=[e.id]), {
+            'type': 'vignette', 'numero': 'V-1', 'emission': '2026-01-01', 'expiration': '2027-01-01',
+            'fichier': SimpleUploadedFile('v.png', PNG, 'image/png')})
+        self.assertEqual(r.status_code, 302)
+        d = Document.objects.filter(numero='V-1').get()
+        self.assertEqual(self.client.get(reverse('fichier_document', args=[d.id])).status_code, 200)
+        self.entrer('gestionnaire')
+        self.assertEqual(self.client.get(reverse('fichier_document', args=[d.id])).status_code, 200)
+        self.entrer('conducteur')   # le conducteur d'un autre engin
+        self.assertEqual(self.client.get(reverse('fichier_document', args=[d.id])).status_code, 404)
+        self.client.logout()
+        self.assertEqual(self.client.get(reverse('fichier_document', args=[d.id])).status_code, 404)
+
+
+class PageVerification(Base):
+    def test_ne_montre_aucune_donnee_personnelle(self):
+        e = self.engin('1234 AB/01')
+        r = self.client.get(reverse('verification', args=[e.certificat.jeton]))
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, '1234 AB/01')
+        for secret in ('Kabeya', 'Mutombo', 'Mbuyi', 'Kalala', '+243', 'LWB'):
+            self.assertNotContains(r, secret)
+
+    def test_faux_qr(self):
+        r = self.client.get(reverse('verification', args=['n-importe-quoi']))
+        self.assertContains(r, 'QR non reconnu', status_code=404)
+
+    def test_qr_revoque(self):
+        e = self.engin('1234 AB/01')
+        ancien = e.certificat.jeton
+        emission.revoquer_et_reemettre(e)
+        self.assertContains(self.client.get(reverse('verification', args=[ancien])), 'Certificat révoqué', status_code=404)
+        e.certificat.refresh_from_db()
+        self.assertEqual(self.client.get(reverse('verification', args=[e.certificat.jeton])).status_code, 200)
+
+
+class Controles(Base):
+    def scanner(self, jeton, **plus):
+        self.entrer('agent')
+        r = self.client.post(reverse('scanner'), {'code': jeton, **plus})
+        return r, Controle.objects.order_by('-id').first()
+
+    def test_scan_avec_position(self):
+        r, c = self.scanner(self.engin('1234 AB/01').certificat.jeton, lat='-4.3035', lon='15.3125', precision='10')
+        self.assertRedirects(r, reverse('resultat', args=[c.id]))
+        self.assertEqual((c.statut_constate, c.lieu), ('vert', 'Gare centrale'))
+
+    def test_scan_sans_position_reste_enregistre(self):
+        _, c = self.scanner(self.engin('1234 AB/01').certificat.jeton)
+        self.assertIsNone(c.latitude)
+
+    def test_position_hors_limites_ignoree(self):
+        _, c = self.scanner(self.engin('1234 AB/01').certificat.jeton, lat='999', lon='15', precision='10')
+        self.assertIsNone(c.latitude)
+
+    def test_faux_qr_enregistre(self):
+        _, c = self.scanner('faux', lat='-4.3', lon='15.3')
+        self.assertEqual(c.statut_constate, 'inconnu')
+        self.assertIsNone(c.engin)
+
+    def test_engin_vole_donne_l_alerte(self):
+        _, c = self.scanner(self.engin('7714 MN/01').certificat.jeton, lat='-4.3', lon='15.3')
+        self.assertTrue(c.est_vole)
+        self.assertEqual(c.statut_constate, 'rouge')
+
+    def test_adresse_complete_acceptee(self):
+        _, c = self.scanner('http://exemple.cd/v/' + self.engin('1234 AB/01').certificat.jeton + '/')
+        self.assertEqual(c.statut_constate, 'vert')
+
+    def test_cas_de_demonstration(self):
+        attendu = {'1234 AB/01': 'vert', '2087 CD/01': 'orange', '3311 EF/01': 'rouge', '6603 KL/01': 'rouge'}
+        for plaque, statut in attendu.items():
+            _, c = self.scanner(self.engin(plaque).certificat.jeton)
+            self.assertEqual(c.statut_constate, statut, plaque)
+
+
+class ValidationDocuments(Base):
+    def test_depot_validation_puis_vert(self):
+        e = self.engin('8825 OP/01')   # propriétaire n°2
+        self.client.logout()
+        self.client.login(username='+243810000002', password=MDP)
+        # le gestionnaire valide les pièces en attente de cet engin
+        self.entrer('gestionnaire')
+        for d in Document.objects.filter(engin=e, statut='soumis'):
+            self.assertEqual(self.client.post(reverse('fiche_document', args=[d.id]), {'decision': 'valider'}).status_code, 302)
+        self.assertFalse(Document.objects.filter(engin=e, statut='soumis').exists())
+
+    def test_rejet_exige_un_motif(self):
+        self.entrer('gestionnaire')
+        d = Document.objects.filter(statut='soumis').first()
+        r = self.client.post(reverse('fiche_document', args=[d.id]), {'decision': 'rejeter', 'motif': ''})
+        self.assertContains(r, 'motif')
+        d.refresh_from_db()
+        self.assertEqual(d.statut, 'soumis')
+        self.client.post(reverse('fiche_document', args=[d.id]), {'decision': 'rejeter', 'motif': 'Illisible'})
+        d.refresh_from_db()
+        self.assertEqual((d.statut, d.motif_rejet), ('rejete', 'Illisible'))
+        self.assertTrue(JournalAudit.objects.filter(action='rejet').exists())
+
+    def test_depot_valide_les_entrees(self):
+        self.entrer('proprietaire')
+        e = self.engin('1234 AB/01')
+        url = reverse('deposer_document', args=[e.id])
+        base = {'type': 'vignette', 'numero': 'N', 'emission': '2026-05-01', 'expiration': '2027-05-01'}
+        cas = {
+            'sans fichier': (base, None),
+            'extension': (base, SimpleUploadedFile('a.exe', b'MZ', 'application/octet-stream')),
+            'faux png': (base, SimpleUploadedFile('a.png', b'pas une image', 'image/png')),
+            'trop gros': (base, SimpleUploadedFile('a.pdf', b'%PDF-' + b'0' * (5 * 1024 * 1024), 'application/pdf')),
+            'dates inversées': ({**base, 'expiration': '2026-01-01'}, SimpleUploadedFile('a.png', PNG)),
+            'date absurde': ({**base, 'emission': 'hier'}, SimpleUploadedFile('a.png', PNG)),
+        }
+        avant = Document.objects.count()
+        for nom, (champs, fichier) in cas.items():
+            donnees = {**champs, **({'fichier': fichier} if fichier else {})}
+            r = self.client.post(url, donnees)
+            self.assertEqual(r.status_code, 200, nom)
+        self.assertEqual(Document.objects.count(), avant)
+
+
+class Carte(Base):
+    def test_ouverture_de_la_carte_est_journalisee(self):
+        self.entrer('gestionnaire')
+        self.client.get(reverse('carte'))
+        self.assertTrue(JournalAudit.objects.filter(action='ouverture_carte').exists())
+
+    def test_api_filtre_en_base(self):
+        self.entrer('gestionnaire')
+        j = self.client.get(reverse('api_scans'), {'periode': '7j', 'statut': 'vert'}).json()
+        self.assertTrue(all(f['properties']['statut'] == 'vert' for f in j['features']))
+        self.assertEqual(j['compteurs']['total'], j['compteurs']['vert'])
+
+
+class Rappels(Base):
+    def test_seuils_et_pas_de_doublon(self):
+        envoyeur = EnvoyeurConsole()
+        premier = envoyer_rappels(envoyeur)
+        self.assertGreater(premier, 0)     # l'assurance de 2087 CD/01 expire dans 9 jours → seuil 30
+        self.assertEqual(envoyer_rappels(envoyeur), 0)
+        self.assertEqual(Rappel.objects.filter(seuil_jours=30).count(), premier)
+
+    def test_seuil_le_plus_serre(self):
+        d = Document.objects.filter(engin__plaque='2087 CD/01', type__code='assurance').get()
+        d.date_expiration = timezone.localdate() + timedelta(days=3)
+        d.save()
+        envoyer_rappels(EnvoyeurConsole())
+        self.assertTrue(Rappel.objects.filter(document=d, seuil_jours=7).exists())
+        self.assertFalse(Rappel.objects.filter(document=d, seuil_jours=30).exists())
+
+    def test_document_echu_ou_non_valide_sans_rappel(self):
+        Document.objects.update(date_expiration=timezone.localdate() - timedelta(days=1))
+        self.assertEqual(envoyer_rappels(EnvoyeurConsole()), 0)
+
+
+class Signature(Base):
+    def test_jeton_falsifie_refuse(self):
+        j = self.engin('1234 AB/01').certificat.jeton
+        self.assertEqual(emission.verifier(j[:-3] + 'AAA')[1], 'inconnu')
+        self.assertEqual(emission.verifier('')[1], 'inconnu')

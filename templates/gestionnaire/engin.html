@@ -1,0 +1,25 @@
+{% extends 'coquille.html' %}
+{% block titre %}{{ engin.plaque }}{% endblock %}
+{% block contenu %}
+<a href="{% url 'engins' %}" class="mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-fg">{% icone 'arrow-left' %}Engins</a>
+<div class="mb-6 flex flex-wrap items-center gap-3"><h1 class="plaque text-xl">{{ engin.plaque }}</h1>{% pastille engin.statut %}<p class="text-sm text-muted">{{ engin.marque }}, {{ engin.district }}. Propriétaire : {{ engin.proprietaire_info.prenom }} {{ engin.proprietaire_info.nom }}</p></div>
+<div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+  <div class="space-y-6 lg:col-span-2">
+    <section class="carte"><h2 class="sous-titre border-b border-line px-4 py-3">Documents</h2>{% include 'composants/pieces.html' %}</section>
+    <section class="carte"><h2 class="sous-titre border-b border-line px-4 py-3">Contrôles</h2>{% include 'composants/controles.html' %}</section>
+  </div>
+  <section class="carte p-4">
+    <h2 class="sous-titre">Suspension</h2>
+    <form method="post" class="mt-3 space-y-3">
+      {% csrf_token %}
+      {% if engin.suspendu %}
+        <p class="text-sm">Motif : {{ engin.motif_suspension }}</p>
+        <button name="lever" value="1" class="btn-secondaire w-full">Lever la suspension</button>
+      {% else %}
+        <div><label class="libelle" for="motif">Motif</label><input id="motif" name="motif" class="champ" maxlength="200" required></div>
+        <button class="btn-danger w-full">Suspendre l’engin</button>
+      {% endif %}
+    </form>
+  </section>
+</div>
+{% endblock %}

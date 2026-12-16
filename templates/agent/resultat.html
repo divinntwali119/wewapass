@@ -1,0 +1,26 @@
+{% extends 'coquille.html' %}
+{% block titre %}Résultat du scan{% endblock %}
+{% block contenu %}
+<div class="mx-auto max-w-md">
+  <div class="verdict verdict-{{ controle.statut }} rounded-xl p-6 text-center">
+    <div class="flex justify-center">{% icone controle.statut|icone_statut 'size-24' %}</div>
+    <h1 class="mt-3 text-4xl font-extrabold">{{ controle.statut|libelle_statut }}</h1>
+    {% if engin %}<p class="mt-4 inline-block rounded border-2 border-white px-3 py-1 text-2xl font-bold tracking-wider">{{ engin.plaque }}</p>{% endif %}
+    {% if controle.vole %}<p class="mt-4 rounded-md bg-white px-3 py-2 text-sm font-bold text-black">Engin volé. Prévenez le propriétaire : {{ engin.plaque }}</p>{% endif %}
+  </div>
+  {% if conducteur %}
+  <div class="carte mt-4 flex items-center gap-4 p-4">
+    <span class="grid size-20 shrink-0 place-items-center rounded-full bg-subtle text-2xl font-bold">{{ conducteur|initiales }}</span>
+    <div><p class="text-lg font-semibold">{{ conducteur.prenom }} {{ conducteur.nom }}</p><p class="text-sm text-muted">Conducteur affecté. {{ engin.marque }}, {{ engin.couleur|lower }}.</p></div>
+  </div>
+  {% endif %}
+  {% if controle.motifs %}
+  <div class="carte mt-4">
+    <h2 class="sous-titre border-b border-line px-4 py-3">{% if controle.statut == 'orange' %}À renouveler{% else %}En défaut{% endif %}</h2>
+    <ul class="divide-y divide-line">{% for m in controle.motifs %}<li class="px-4 py-3 text-sm font-medium">{{ m }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+  <p class="mt-4 text-center text-xs text-muted">Contrôle enregistré le {{ controle.quand|date:'d/m/Y à H:i' }} par {{ controle.agent }}{% if controle.lat is None %}, sans position{% endif %}.</p>
+  <a href="{% url 'scanner' %}" class="btn-principal mt-4 h-12 w-full">{% icone 'scan-line' %}Scanner le suivant</a>
+</div>
+{% endblock %}

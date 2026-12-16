@@ -1,0 +1,60 @@
+{% extends 'coquille.html' %}
+{% block titre %}{{ engin.plaque }}{% endblock %}
+{% block contenu %}
+<a href="{% url 'mes_engins' %}" class="mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-fg">{% icone 'arrow-left' %}Mes engins</a>
+<div class="verdict verdict-{{ engin.statut }} mb-6 flex flex-wrap items-start gap-4 rounded-xl p-5">
+  {% icone engin.statut|icone_statut 'size-10' %}
+  <div class="min-w-0 flex-1">
+    <h1 class="text-2xl font-extrabold">{{ engin.statut|libelle_statut }}</h1>
+    {% if engin.motifs %}<ul class="mt-1 text-sm">{% for m in engin.motifs %}<li>{{ m }}</li>{% endfor %}</ul>{% else %}<p class="mt-1 text-sm">Tous les documents sont valides.</p>{% endif %}
+  </div>
+  <p class="rounded border-2 border-white px-2 py-0.5 text-sm font-bold tracking-wider">{{ engin.plaque }}</p>
+</div>
+<div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+  <div class="space-y-6 lg:col-span-2">
+    <section class="carte">
+      <div class="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
+        <h2 class="sous-titre">Documents</h2>
+        <a href="{% url 'deposer_document' engin.id %}" class="btn-secondaire h-8 px-3">{% icone 'file-up' %}Déposer</a>
+      </div>
+      {% include 'composants/pieces.html' with depot=True %}
+    </section>
+    <section class="carte">
+      <h2 class="sous-titre border-b border-line px-4 py-3">Derniers contrôles</h2>
+      {% include 'composants/controles.html' %}
+    </section>
+  </div>
+  <div class="space-y-6">
+    <section class="carte p-4 text-center">
+      <div class="mx-auto w-44 overflow-hidden rounded-md">{% qr url_qr %}</div>
+      <p class="mt-3 text-xs text-muted">Scannez pour voir la page publique de cet engin.</p>
+      <a href="{% url 'carte_qr' engin.id %}" class="btn-secondaire mt-3 w-full">{% icone 'printer' %}Carte à imprimer</a>
+      <a href="{% url 'verification' engin.code %}" class="lien mt-3 inline-block text-sm">Ouvrir la page publique</a>
+    </section>
+    <section class="carte p-4">
+      <h2 class="sous-titre">Conducteur</h2>
+      <p class="mt-1 text-sm">{% if engin.conducteur_info %}{{ engin.conducteur_info.prenom }} {{ engin.conducteur_info.nom }}, depuis le {{ engin.affecte_le|date:'d/m/Y' }}{% else %}Personne n’est affecté à cet engin.{% endif %}</p>
+      <form method="post" action="{% url 'changer_conducteur' engin.id %}" class="mt-3 space-y-2">
+        {% csrf_token %}
+        <label class="libelle" for="tel">{% if engin.conducteur_info %}Changer de conducteur{% else %}Affecter un conducteur{% endif %}</label>
+        <input id="tel" name="telephone" type="tel" class="champ" placeholder="Son numéro, ex. 820 000 012" required>
+        <button class="btn-secondaire w-full">Affecter</button>
+      </form>
+    </section>
+    <section class="carte p-4">
+      <h2 class="sous-titre">Fiche</h2>
+      <dl class="mt-2 space-y-1.5 text-sm">
+        <div class="flex justify-between gap-3"><dt class="text-muted">Type</dt><dd class="capitalize">{{ engin.type }}</dd></div>
+        <div class="flex justify-between gap-3"><dt class="text-muted">Marque</dt><dd>{{ engin.marque }}</dd></div>
+        <div class="flex justify-between gap-3"><dt class="text-muted">Châssis</dt><dd class="break-all">{{ engin.chassis }}</dd></div>
+        <div class="flex justify-between gap-3"><dt class="text-muted">District</dt><dd>{{ engin.district }}</dd></div>
+      </dl>
+      <form method="post" action="{% url 'vol' engin.id %}" class="mt-4">
+        {% csrf_token %}
+        {% if engin.vole %}<input type="hidden" name="vole" value="0"><button class="btn-secondaire w-full">Retirer la déclaration de vol</button>
+        {% else %}<input type="hidden" name="vole" value="1"><button class="btn-danger w-full" onclick="return confirm('Déclarer cet engin volé ? Il passera en rouge à tout scan.')">{% icone 'triangle-alert' %}Déclarer volé</button>{% endif %}
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}

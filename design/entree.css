@@ -1,0 +1,228 @@
+/* Jetons repris de SKooL : neutres. Les couleurs vives ne servent qu'au statut d'un engin. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face { font-family: Inter; font-weight: 100 900; font-display: swap; src: url('../fonts/inter-latin-wght-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: Inter; font-weight: 100 900; font-display: swap; src: url('../fonts/inter-latin-ext-wght-normal.woff2') format('woff2'); unicode-range: U+0100-024F, U+1E00-1EFF; }
+@font-face { font-family: Bricolage; font-weight: 200 800; font-display: swap; src: url('../fonts/bricolage-grotesque-latin-wght-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: Bricolage; font-weight: 200 800; font-display: swap; src: url('../fonts/bricolage-grotesque-latin-ext-wght-normal.woff2') format('woff2'); unicode-range: U+0100-024F, U+1E00-1EFF; }
+
+:root {
+  --page: 248 250 252; --surface: 255 255 255; --subtle: 241 245 249; --fg: 20 21 23; --muted: 90 103 122; --line: 226 232 240;
+  --vert: 21 128 61; --vert-soft: 240 253 244; --orange: 180 83 9; --orange-soft: 255 247 237; --rouge: 200 30 30; --rouge-soft: 254 242 242;
+  color-scheme: light;
+}
+:root.dark {
+  --page: 0 0 0; --surface: 10 10 10; --subtle: 28 28 28; --fg: 245 245 245; --muted: 163 163 163; --line: 38 38 38;
+  --vert: 74 222 128; --vert-soft: 8 30 16; --orange: 251 146 60; --orange-soft: 36 20 6; --rouge: 248 113 113; --rouge-soft: 40 12 12;
+  color-scheme: dark;
+}
+
+@layer base {
+  body { @apply bg-page font-sans text-fg antialiased; }
+  h1, h2, h3 { font-family: Bricolage, Inter, system-ui, sans-serif; text-wrap: balance; letter-spacing: -0.015em; }
+  :focus-visible { @apply outline-none ring-2 ring-fg ring-offset-2 ring-offset-page; }
+}
+
+@layer components {
+  /* Titres : une seule échelle pour toute la page d'accueil. */
+  .titre-hero { font-size: clamp(2.75rem, 7vw, 5.25rem); font-weight: 800; line-height: .98; letter-spacing: -0.035em; }
+  .titre-section { font-size: clamp(2rem, 4.2vw, 3.25rem); font-weight: 750; line-height: 1.04; letter-spacing: -0.028em; }
+  .chapo { @apply mt-4 max-w-xl text-base leading-relaxed text-muted sm:text-lg; }
+  .entete-section { @apply mx-auto max-w-3xl text-center; }
+  .entete-section .chapo { @apply mx-auto; }
+  .scene { @apply grid items-center gap-8 lg:grid-cols-12 lg:gap-14; }
+  .scene-image { @apply relative lg:col-span-7; }
+  .scene-inverse .scene-image { @apply lg:order-2; }
+  .scene-texte { @apply lg:col-span-5; }
+  .scene-texte h3 { @apply text-2xl font-bold sm:text-3xl; line-height: 1.1; }
+  .scene-texte p { @apply mt-3 text-muted; }
+  .scene-texte ul { @apply my-6 space-y-3 text-sm font-medium; }
+  .scene-texte li { @apply flex items-start gap-3; }
+  /* Sur les photos : la plaque de l'engin et son statut, à plat, comme un autocollant. */
+  .immat { display: inline-block; overflow: hidden; border: 2px solid #141517; border-radius: 5px; background: #fff; color: #141517; text-align: center; line-height: 1.2; }
+  .immat b { display: block; padding: .3rem .8rem .25rem; font-size: 1rem; font-weight: 800; letter-spacing: .06em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .immat > span { display: block; padding: .2rem .6rem; font-size: .75rem; font-weight: 700; color: #fff; }
+  .immat-vert > span { background: #15803d; }
+  .immat-orange > span { background: #b45309; }
+  .immat-rouge > span { background: #c81e1e; }
+  .puce { @apply mt-3 sm:absolute sm:bottom-4 sm:left-4 sm:mt-0; }
+  .puce-liste { @apply grid grid-cols-2 gap-2 sm:flex; }
+  .scene-inverse .puce { @apply sm:left-auto sm:right-4; }
+  /* Chaque espace est montré par une capture réelle de son écran. */
+  .espace { @apply flex flex-col overflow-hidden rounded-xl border border-line bg-surface transition-colors hover:border-fg; }
+  .espace-vue { @apply relative block h-64 overflow-hidden border-b border-line bg-subtle sm:h-80; }
+  .espace-vue img { @apply absolute bg-white; }
+  .vue-bureau { @apply border border-slate-300; }
+  .vue-bureau { left: 50%; top: 50%; transform: translate(-50%, -50%); width: calc(100% - 2rem); @apply h-auto rounded-lg; }
+  .vue-tel { left: 50%; transform: translateX(-50%); border: 5px solid #141517; border-bottom: 0; @apply top-6 h-auto w-52 rounded-t-3xl sm:top-8 sm:w-60; }
+  .dark .vue-bureau { @apply border-slate-700; }
+  .dark .vue-tel { border-color: #4a4e55; }
+  .espace-texte { @apply flex flex-1 flex-col p-6; }
+  .espace-texte h3 { @apply text-2xl font-bold; }
+  .espace-desc { @apply mt-2 block text-sm text-muted; }
+  .espace-lien { @apply mt-auto inline-flex items-center gap-2 pt-5 text-sm font-semibold; }
+  /* Site public : en-tête qui reste en place, pied en colonnes. */
+  .site { @apply flex flex-col; min-height: calc(100vh - 1.8rem); }
+  .entete { @apply sticky top-0 z-30 border-b border-line bg-surface; }
+  .menu { @apply border-t border-line px-4 py-2; max-height: calc(100vh - 4rem); overflow-y: auto; }
+  .menu a { @apply block rounded-md px-2 py-3 text-sm font-medium hover:bg-subtle; }
+  .pied { @apply border-t border-line bg-surface; }
+  .pied-grille { @apply grid grid-cols-2 gap-x-6 gap-y-10 py-12 md:grid-cols-4; }
+  .pied-grille h2 { @apply mb-2 text-sm font-semibold; letter-spacing: 0; }
+  .pied-grille nav a { @apply block py-2 text-sm text-muted hover:text-fg; }
+  .pied-bas { @apply flex flex-col gap-3 border-t border-line py-6 text-sm text-muted sm:flex-row sm:items-center sm:justify-between; }
+  .acces-image { @apply relative hidden min-h-[32rem] flex-col justify-end overflow-hidden rounded-3xl text-white lg:flex; background: #141517; }
+  .acces-image img { @apply absolute inset-0 h-full w-full object-cover; object-position: 28% center; }
+  .acces-image div { @apply relative p-10; padding-top: 6rem; background: linear-gradient(to top, rgb(20 21 23 / .95) 45%, transparent); }
+  /* Accueil : la rue en plein cadre, le texte posé sur le côté calme de l'image. */
+  .hero { @apply relative flex flex-col overflow-hidden; }
+  .hero-texte { @apply order-1 pb-8 pt-10; }
+  .hero-image { @apply relative order-2 h-72 sm:h-96; }
+  .hero-image img { @apply h-full w-full object-cover; object-position: 78% center; }
+  .hero-image::after { content: ''; @apply absolute inset-0; background: linear-gradient(to bottom, rgb(20 21 23) 0, transparent 30%); }
+  .hero-badge { @apply absolute bottom-4 right-4 z-10; }
+  @media (min-width: 1024px) {
+    .hero { min-height: min(46rem, calc(100vh - 6rem)); @apply justify-center; }
+    .hero-image { @apply absolute inset-0 h-auto; }
+    .hero-image::after { background: linear-gradient(to right, rgb(20 21 23) 0, rgb(20 21 23 / .82) 30%, transparent 62%), linear-gradient(to bottom, rgb(20 21 23) 0, transparent 18%); }
+    .hero-texte { @apply relative z-10 py-20; }
+    .hero-badge { @apply bottom-8 right-8; }
+  }
+  .btn { @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-md border border-transparent px-4 text-sm font-medium transition-colors; }
+  .btn-principal { @apply btn bg-fg text-page hover:bg-fg/85; }
+  .btn-secondaire { @apply btn border-line bg-surface text-fg hover:bg-subtle; }
+  .btn-danger { @apply btn border-rouge/40 bg-surface text-rouge hover:bg-rouge-soft; }
+  .carte { @apply rounded-lg border border-line bg-surface; }
+  .champ { @apply h-10 w-full rounded-md border border-line bg-surface px-3 text-sm text-fg placeholder:text-muted focus:border-fg focus:outline-none focus:ring-2 focus:ring-fg/20; }
+  textarea.champ { @apply h-auto min-h-24 py-2; }
+  input[type='file'].champ { @apply h-auto py-2; }
+  .champ[aria-invalid='true'] { @apply border-rouge; }
+  .libelle { @apply mb-1.5 block text-sm font-medium; }
+  .titre { font-family: Bricolage, Inter, system-ui, sans-serif; @apply text-3xl font-bold tracking-tight; }
+  .sous-titre { @apply text-base font-semibold; }
+  .table { @apply w-full text-left text-sm; }
+  .table th { @apply border-b border-line px-4 py-2.5 text-xs font-medium uppercase tracking-wide text-muted; }
+  .table td { @apply border-b border-line px-4 py-3; }
+  .table tr:last-child td { @apply border-b-0; }
+  .table tbody tr { @apply hover:bg-subtle/60; }
+  /* Bande de nuit : le noir de la marque, dans les deux thèmes. */
+  .nuit { --surface: 20 21 23; --page: 20 21 23; --subtle: 37 39 44; --fg: 255 255 255; --muted: 176 181 190; --line: 52 55 62; @apply bg-surface text-fg; }
+  .carte-grande { @apply relative overflow-hidden rounded-3xl border border-line bg-surface p-6 sm:p-8; }
+  .carte-lien { @apply block transition-colors hover:border-fg; }
+  /* Les étapes se suivent : le numéro porte une information. */
+  .numero { @apply absolute right-5 top-4 select-none text-7xl font-extrabold leading-none text-fg/10; }
+  /* La fiche de contrôle : la réponse en tête, puis ce qui pose problème, puis le reste. */
+  .onglets { @apply grid grid-cols-3 gap-2 sm:gap-3; }
+  .onglet { @apply rounded-lg border border-line bg-surface px-2 py-3 text-center transition-colors hover:border-fg; border-bottom-width: 4px; }
+  .onglet b { @apply block whitespace-nowrap font-extrabold tabular-nums sm:text-base sm:tracking-wider; font-size: clamp(.7rem, 3.5vw, .875rem); }
+  @media (min-width: 640px) { .onglet b { font-size: 1rem; } }
+  .onglet span { @apply mt-0.5 block text-xs font-medium text-muted; }
+  .onglet-vert { border-bottom-color: #15803d !important; }
+  .onglet-orange { border-bottom-color: #b45309 !important; }
+  .onglet-rouge { border-bottom-color: #c81e1e !important; }
+  .onglet[aria-pressed='true'] { @apply border-fg bg-subtle; }
+  .fiche { @apply mt-4 overflow-hidden rounded-xl border border-line bg-surface; }
+  /* Les trois fiches sont superposées : la section garde la hauteur de la plus longue, rien ne saute. */
+  .pile { @apply mt-4 grid; }
+  .pile > .fiche { grid-area: 1 / 1; margin-top: 0; }
+  .fiche[hidden] { display: block; visibility: hidden; }
+  .fiche-image { @apply relative; }
+  .fiche-image img { @apply block aspect-[16/10] w-full object-cover sm:aspect-[16/7]; object-position: center 6%; }
+  .fiche-reponse { @apply flex flex-col justify-between gap-5 p-6 sm:flex-row sm:items-end sm:px-8; }
+  .fiche-mot { font-family: Bricolage, Inter, system-ui, sans-serif; font-size: clamp(2.5rem, 6vw, 4rem); font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
+  .fiche-qui { @apply text-sm sm:text-right; }
+  .fiche-qui strong { @apply block text-lg font-semibold; }
+  .fiche-defauts { @apply grid gap-3 px-6 pt-6 sm:grid-cols-2 sm:px-8; }
+  .fiche-defauts li { @apply rounded-lg p-4; }
+  .fiche-defauts li > * { display: block; }
+  .fiche-defauts strong { @apply mt-1 text-2xl font-extrabold leading-tight; }
+  .fiche-defauts small { @apply mt-2 text-xs text-muted; }
+  .defaut-orange { @apply bg-orange-soft; }
+  .defaut-orange strong { @apply text-orange; }
+  .defaut-rouge { @apply bg-rouge-soft; }
+  .defaut-rouge strong { @apply text-rouge; }
+  .fiche-valides { @apply p-6 sm:px-8; }
+  .fiche-valides h3 { @apply text-sm font-semibold text-muted; }
+  .fiche-valides ul { @apply mt-2 grid gap-x-8 sm:grid-cols-2; }
+  .fiche-valides li { @apply flex items-center gap-2.5 border-t border-line py-2.5 text-sm; }
+  .fiche-valides time { @apply ml-auto text-xs tabular-nums text-muted; }
+  .question { @apply rounded-2xl border border-line bg-surface px-5 transition-colors hover:border-fg; }
+  .question summary { @apply flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-medium; }
+  .question summary::-webkit-details-marker { display: none; }
+  .question summary::after { content: '+'; @apply shrink-0 text-2xl font-normal leading-none text-muted; }
+  .question[open] summary::after { content: '−'; }
+  .question p { @apply pb-5 text-sm text-muted; }
+  .cadre { @apply mx-auto grid size-48 place-items-center rounded-2xl text-muted/50; background: linear-gradient(currentColor 0 0) 0 0, linear-gradient(currentColor 0 0) 100% 0, linear-gradient(currentColor 0 0) 0 100%, linear-gradient(currentColor 0 0) 100% 100%; background-size: 32px 32px; background-repeat: no-repeat; -webkit-mask: linear-gradient(#000 0 0) center / calc(100% - 8px) calc(100% - 8px) no-repeat, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+  .cadre[hidden] { display: none; }
+  .lien { @apply font-medium underline underline-offset-4 decoration-line hover:decoration-fg; }
+  /* Plaque d'immatriculation : le repère que tout le monde reconnaît. */
+  .plaque { @apply inline-block whitespace-nowrap rounded border-2 border-fg bg-surface px-2 py-0.5 text-sm font-bold tabular-nums tracking-wider text-fg; }
+  .statut-vert { @apply bg-vert-soft text-vert; }
+  .statut-orange { @apply bg-orange-soft text-orange; }
+  .statut-rouge { @apply bg-rouge-soft text-rouge; }
+  .statut-inconnu { @apply bg-subtle text-fg; }
+  /* Verdict plein écran : lisible au soleil, texte blanc sur couleur pleine. */
+  .verdict { @apply text-white; }
+  .verdict-vert { background: #146c34; }
+  .verdict-orange { background: #9a4a08; }
+  .verdict-rouge { background: #b91c1c; }
+  .verdict-inconnu { background: #141517; }
+  .point { @apply inline-block size-2.5 rounded-full; }
+  .point-vert { background: #15803d; }
+  .point-orange { background: #d97706; }
+  .point-rouge { background: #dc2626; }
+  .point-inconnu { background: #141517; box-shadow: 0 0 0 2px #fff; }
+}
+
+@keyframes clignote { 50% { box-shadow: 0 0 0 10px rgb(20 21 23 / .18); } }
+.nouveau { animation: clignote 1s ease-in-out 4; border-radius: 9999px; }
+/* Le plan est adouci pour que les couleurs de statut ressortent ; en thème sombre il est inversé. */
+#carte .tuile-plan { filter: saturate(.5) contrast(.95) brightness(1.04); }
+.dark #carte .tuile-plan { filter: invert(1) hue-rotate(180deg) saturate(.45) brightness(.85) contrast(.95); }
+#carte .leaflet-control-layers-toggle { background-image: none; width: auto; height: 30px; padding: 0 10px; font: 600 13px/30px Inter, system-ui, sans-serif; color: #141517; text-decoration: none; }
+#carte .leaflet-control-layers-toggle::after { content: 'Fond de carte'; }
+#carte .recentrer { width: 30px; height: 30px; background: #fff; color: #141517; font-size: 20px; line-height: 28px; cursor: pointer; border: 0; }
+#carte .recentrer:hover { background: #f4f4f4; }
+#carte .nom-poste { background: rgb(255 255 255 / .92); border: 0; box-shadow: 0 1px 3px rgb(0 0 0 / .25); color: #334155; font: 600 11px Inter, system-ui, sans-serif; padding: 1px 5px; display: none; }
+#carte.noms-postes .nom-poste { display: block; }
+.marqueur { border: 3px solid #fff; border-radius: 9999px; width: 18px !important; height: 18px !important; box-shadow: 0 1px 4px rgb(0 0 0 / .4); }
+.marqueur.point-inconnu { box-shadow: 0 0 0 2px #fff; }
+/* Regroupement de points : neutre. */
+.groupe { line-height: 26px; text-align: center; border: 3px solid #fff; border-radius: 9999px; background: #141517; color: #fff; font: 700 13px Inter, system-ui, sans-serif; box-shadow: 0 1px 4px rgb(0 0 0 / .4); }
+@media (prefers-reduced-motion: reduce) { .nouveau { animation: none; } }
+/* Une seule séquence à l'ouverture : les engins arrivent, la moto est scannée, la réponse tombe. */
+@keyframes arrive { from { transform: translateX(-90px); opacity: 0; } }
+@keyframes tourne { from { transform: rotate(-540deg); } }
+@keyframes apparait { from { opacity: 0; transform: translateY(8px); } }
+@keyframes voie { to { stroke-dashoffset: 80; } }
+.arrive { animation: arrive 1.2s cubic-bezier(.2,.7,.2,1) both; }
+.arrive-2 { animation-delay: .15s; }
+.arrive-3 { animation-delay: .3s; }
+.arrive .roue { transform-box: fill-box; transform-origin: center; animation: tourne 1.4s cubic-bezier(.2,.7,.2,1) both; }
+.voie { animation: voie 1.6s linear infinite; }
+.hero-badge { animation: apparait .5s ease-out .8s both; }
+.viseur { animation: apparait .4s ease-out 1.4s both; }
+.verdict-bulle { animation: apparait .5s ease-out 1.9s both; }
+.apparait { animation: apparait .25s ease-out both; }
+.anneau { --vert: 0; --orange: 0; display: grid; place-items: center; width: 9rem; height: 9rem; border-radius: 9999px; text-align: center; background: radial-gradient(closest-side, rgb(var(--surface)) 74%, transparent 75%), conic-gradient(#15803d calc(var(--vert) * 1%), #d97706 0 calc((var(--vert) + var(--orange)) * 1%), #dc2626 0); }
+.photo { display: block; width: 100%; height: auto; border-radius: 1rem; border: 1px solid rgb(var(--line)); background: rgb(var(--surface)); }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { .arrive, .arrive .roue, .voie, .viseur, .verdict-bulle, .hero-badge, .apparait { animation: none; } html { scroll-behavior: auto; } }
+
+/* Espaces connectés sur grand écran : bannière, menu et barre du haut sont fixes, seul le contenu défile. */
+@media (min-width: 1024px) {
+  .appli-page { padding-top: 1.75rem; }
+  .appli-page .banniere { position: fixed; inset: 0 0 auto 0; z-index: 1300; }
+}
+.appli-page a, .appli-page img { -webkit-user-drag: none; user-drag: none; }
+.appli-page header, .appli-page nav { user-select: none; }
+@media print {
+  .appli-page { padding-top: 0; }
+  main { padding-top: 1.5rem !important; }
+  .banniere { display: none; }
+  :root, :root.dark { --page: 255 255 255; --surface: 255 255 255; --fg: 0 0 0; --muted: 71 85 105; --line: 203 213 225; }
+  .sans-impression { display: none !important; }
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

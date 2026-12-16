@@ -1,0 +1,49 @@
+{% extends 'coquille.html' %}
+{% load static %}
+{% block titre %}Carte des scans{% endblock %}
+{% block tete %}
+<link rel="stylesheet" href="{% static 'vendor/leaflet.css' %}">
+<link rel="stylesheet" href="{% static 'vendor/MarkerCluster.css' %}">
+<link rel="stylesheet" href="{% static 'vendor/MarkerCluster.Default.css' %}">
+{% endblock %}
+{% block contenu %}
+<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+  <h1 class="titre">Carte des scans</h1>
+  <div class="flex flex-wrap items-center gap-4 text-sm">
+    <label class="flex items-center gap-2"><input type="checkbox" id="direct" class="accent-current" checked>En direct</label>
+    <label class="flex items-center gap-2"><input type="checkbox" id="simuler" class="accent-current">Simuler des scans (démonstration)</label>
+  </div>
+</div>
+<button type="button" id="alerte" hidden class="statut-rouge mb-3 flex w-full items-center gap-3 rounded-md border border-rouge/40 px-4 py-3 text-left text-sm font-semibold [&[hidden]]:hidden">{% icone 'triangle-alert' %}<span id="alerte-texte" role="alert"></span></button>
+<form id="filtres" class="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
+  <select name="periode" class="champ" aria-label="Période"><option value="heure">Dernière heure</option><option value="jour" selected>Aujourd’hui</option><option value="7j">7 jours</option><option value="libre">Dates libres</option></select>
+  <select name="statut" class="champ" aria-label="Statut"><option value="">Tous les statuts</option><option value="vert">En règle</option><option value="orange">Expire bientôt</option><option value="rouge">Pas en règle</option><option value="inconnu">QR non reconnu</option></select>
+  <select name="district" class="champ" aria-label="District"><option value="">Tous les districts</option>{% for d in districts %}<option>{{ d }}</option>{% endfor %}</select>
+  <select name="type" class="champ" aria-label="Type d’engin"><option value="">Motos et tricycles</option><option value="moto">Motos</option><option value="tricycle">Tricycles</option></select>
+  <select name="agent" class="champ col-span-2 sm:col-span-1" aria-label="Agent"><option value="">Tous les agents</option>{% for a in agents %}<option>{{ a }}</option>{% endfor %}</select>
+  <div id="dates" hidden class="col-span-2 grid grid-cols-2 gap-2 sm:col-span-5 [&[hidden]]:hidden"><input type="date" name="du" class="champ" aria-label="Du"><input type="date" name="au" class="champ" aria-label="Au"></div>
+</form>
+<dl class="mb-3 flex flex-wrap gap-x-6 gap-y-1 text-sm">
+  <div class="flex gap-2"><dt class="text-muted">Scans</dt><dd data-compteur="total" class="font-semibold tabular-nums">0</dd></div>
+  <div class="flex items-center gap-2"><span class="point point-vert"></span><dt class="text-muted">En règle</dt><dd data-compteur="vert" class="font-semibold tabular-nums">0</dd></div>
+  <div class="flex items-center gap-2"><span class="point point-orange"></span><dt class="text-muted">Bientôt</dt><dd data-compteur="orange" class="font-semibold tabular-nums">0</dd></div>
+  <div class="flex items-center gap-2"><span class="point point-rouge"></span><dt class="text-muted">Pas en règle</dt><dd data-compteur="rouge" class="font-semibold tabular-nums">0</dd></div>
+  <div class="flex items-center gap-2"><span class="point point-inconnu"></span><dt class="text-muted">QR non reconnus</dt><dd data-compteur="inconnu" class="font-semibold tabular-nums">0</dd></div>
+  <div class="flex gap-2"><dt class="text-muted">Sans position</dt><dd data-compteur="sans_position" class="font-semibold tabular-nums">0</dd></div>
+</dl>
+<p id="etat-carte" role="status" class="text-sm font-medium text-rouge"></p>
+<div class="grid gap-4 lg:grid-cols-3">
+  <div id="carte" data-url="{% url 'api_scans' %}" class="carte isolate h-[60vh] min-h-80 overflow-hidden text-black lg:col-span-2"></div>
+  <section class="carte flex max-h-[60vh] flex-col">
+    <h2 class="sous-titre border-b border-line px-4 py-3">Derniers scans</h2>
+    <p id="vide" class="px-4 py-8 text-center text-sm text-muted">Aucun scan pour ces filtres.</p>
+    <ul id="fil" class="min-h-0 overflow-y-auto"></ul>
+  </section>
+</div>
+<p class="mt-3 text-xs text-muted">La carte montre la position de l’agent au moment du scan seulement, jamais un suivi continu.</p>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'vendor/leaflet.js' %}"></script>
+<script src="{% static 'vendor/leaflet.markercluster.js' %}"></script>
+<script src="{% static 'js/carte.js' %}"></script>
+{% endblock %}

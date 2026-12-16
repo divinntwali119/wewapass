@@ -1,0 +1,23 @@
+{% extends 'coquille.html' %}
+{% block titre %}Mes engins{% endblock %}
+{% block contenu %}
+<div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+  <div><h1 class="titre">Mes engins</h1><p class="mt-1 text-sm text-muted">{{ comptes.vert }} en règle, {{ comptes.orange }} à renouveler bientôt, {{ comptes.rouge }} pas en règle</p></div>
+  <a href="{% url 'ajouter_engin' %}" class="btn-principal">{% icone 'plus' %}Ajouter un engin</a>
+</div>
+<div class="carte divide-y divide-line overflow-hidden">
+  {% for e in engins %}
+    <a href="{% url 'engin' e.id %}" class="flex flex-wrap items-center gap-x-4 gap-y-2 p-4 hover:bg-subtle">
+      {% include 'composants/vignette.html' with type=e.type only %}
+      <span class="plaque">{{ e.plaque }}</span>
+      <span class="min-w-0 flex-1 basis-44">
+        <span class="block text-sm font-medium">{{ e.marque }}, {{ e.couleur|lower }}</span>
+        <span class="block truncate text-xs text-muted">{% if e.motifs %}{{ e.motifs.0 }}{% else %}Conducteur : {{ e.conducteur_info.prenom }} {{ e.conducteur_info.nom }}{% endif %}</span>
+      </span>
+      {% pastille e.statut %}
+    </a>
+  {% empty %}
+    <p class="p-8 text-center text-sm text-muted">Ajoutez votre première moto pour suivre ses documents.</p>
+  {% endfor %}
+</div>
+{% endblock %}

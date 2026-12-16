@@ -1,0 +1,28 @@
+{% extends 'coquille.html' %}
+{% block titre %}{{ doc.libelle }}{% endblock %}
+{% block contenu %}
+<a href="{% url 'file_validation' %}" class="mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-fg">{% icone 'arrow-left' %}Documents à valider</a>
+<h1 class="titre mb-6">{{ doc.libelle }}, {{ doc.sujet }}</h1>
+<div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+  <div class="carte overflow-hidden">
+    {% if apercu_image %}<img src="{% url 'fichier_document' doc.id %}" alt="Document déposé : {{ doc.libelle }}" class="block w-full">
+    {% elif apercu_pdf %}<iframe src="{% url 'fichier_document' doc.id %}" title="Document déposé : {{ doc.libelle }}" class="block aspect-[3/4] w-full" sandbox></iframe>
+    {% else %}<div class="grid aspect-[4/3] place-items-center p-6 text-center text-muted"><div><div class="flex justify-center">{% icone 'file-check' 'size-12' %}</div><p class="mt-3 text-sm">Aucun fichier joint à ce document.</p></div></div>{% endif %}
+  </div>
+  <div class="carte p-5">
+    <dl class="space-y-2 text-sm">
+      <div class="flex justify-between gap-3"><dt class="text-muted">Numéro</dt><dd class="break-all font-medium">{{ doc.numero }}</dd></div>
+      <div class="flex justify-between gap-3"><dt class="text-muted">Émis le</dt><dd>{{ doc.emission|date:'d/m/Y' }}</dd></div>
+      <div class="flex justify-between gap-3"><dt class="text-muted">Expire le</dt><dd>{{ doc.expiration|date:'d/m/Y'|default:'Sans échéance' }}</dd></div>
+    </dl>
+    {% if doc.statut == 'soumis' %}
+    <form method="post" class="mt-5 space-y-3">
+      {% csrf_token %}
+      <button name="decision" value="valider" class="btn-principal w-full">{% icone 'circle-check' %}Valider le document</button>
+      <div><label class="libelle" for="motif">Motif, si vous rejetez</label><input id="motif" name="motif" class="champ" maxlength="200" {% if erreur %}aria-invalid="true"{% endif %}>{% include 'composants/erreur.html' with message=erreur %}</div>
+      <button name="decision" value="rejeter" class="btn-danger w-full">Rejeter le document</button>
+    </form>
+    {% else %}<p class="mt-5 rounded-md bg-subtle px-3 py-2 text-sm">{% if doc.statut == 'valide' %}Document déjà validé.{% else %}Document rejeté : {{ doc.motif_rejet }}{% endif %}</p>{% endif %}
+  </div>
+</div>
+{% endblock %}

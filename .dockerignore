@@ -1,0 +1,14 @@
+.venv/
+.git/
+__pycache__/
+*.pyc
+node_modules/
+.env
+db.sqlite3
+media/
+staticfiles/
+_to_delete/
+"Claude outputs"/
+*.pdf
+briefing-v1.md
+idees.md

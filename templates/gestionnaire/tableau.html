@@ -1,0 +1,41 @@
+{% extends 'coquille.html' %}
+{% block titre %}Tableau de bord{% endblock %}
+{% block contenu %}
+<div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+  <h1 class="titre">Tableau de bord</h1>
+  <a href="{% url 'carte' %}" class="btn-principal">{% icone 'map' %}Voir la carte en direct</a>
+</div>
+{% for c in alertes %}
+  <a href="{% url 'engin_supervision' c.engin %}" class="statut-rouge mb-3 flex items-center gap-3 rounded-md border border-rouge/40 px-4 py-3 text-sm font-semibold">{% icone 'triangle-alert' %}Moto volée scannée : {{ c.plaque }} à {{ c.quand|date:'H:i' }}, district {{ c.district }}.</a>
+{% endfor %}
+<div class="grid grid-cols-2 gap-3 lg:grid-cols-5">
+  <a href="{% url 'engins' %}" class="carte p-4 hover:bg-subtle"><p class="text-xs text-muted">Engins enregistrés</p><p class="mt-1 text-3xl font-semibold tabular-nums">{{ total }}</p></a>
+  {% for l in par_statut %}
+    <a href="{% url 'engins' %}?statut={{ l.statut }}" class="carte p-4 hover:bg-subtle"><p class="flex items-center gap-2 text-xs text-muted"><span class="point point-{{ l.statut }}"></span>{{ l.statut|libelle_statut }}</p><p class="mt-1 text-3xl font-semibold tabular-nums">{{ l.n }}</p><p class="text-xs text-muted">{{ l.part }} %</p></a>
+  {% endfor %}
+  <a href="{% url 'file_validation' %}" class="carte col-span-2 p-4 hover:bg-subtle lg:col-span-1"><p class="text-xs text-muted">Documents à valider</p><p class="mt-1 text-3xl font-semibold tabular-nums">{{ attente|length }}</p></a>
+</div>
+<div class="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+  <section class="carte flex flex-wrap items-center gap-6 p-5 lg:col-span-2">
+    <div class="anneau" style="--vert:{{ par_statut.0.part }};--orange:{{ par_statut.1.part }}" role="img" aria-label="{{ par_statut.0.part }} % des engins en règle"><span><b class="text-2xl">{{ par_statut.0.part }} %</b><small class="block text-xs text-muted">en règle</small></span></div>
+    <div class="min-w-0 flex-1 basis-60"><h2 class="sous-titre">État du parc</h2><p class="mt-1 text-sm text-muted">{{ par_statut.2.n }} engin{{ par_statut.2.n|pluralize }} pas en règle et {{ par_statut.1.n }} à renouveler dans les 30 jours.</p><a class="lien mt-3 inline-block text-sm" href="{% url 'engins' %}?statut=rouge">Voir les engins pas en règle</a></div>
+  </section>
+  <section class="carte p-4">
+    <h2 class="sous-titre">Engins par district</h2>
+    <ul class="mt-4 space-y-4">
+      {% for d in par_district %}
+        <li>
+          <div class="mb-1.5 flex justify-between text-sm"><span class="font-medium">{{ d.nom }}</span><span class="text-muted">{{ d.vert }} en règle, {{ d.orange }} bientôt, {{ d.rouge }} pas en règle</span></div>
+          <div class="flex h-2.5 overflow-hidden rounded-full bg-subtle" aria-hidden="true">
+            <span class="point-vert" style="width:{{ d.part_vert }}%"></span><span class="point-orange" style="width:{{ d.part_orange }}%"></span><span class="point-rouge" style="width:{{ d.part_rouge }}%"></span>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+  <section class="carte">
+    <h2 class="sous-titre border-b border-line px-4 py-3">Contrôles du jour : {{ nb_controles }}</h2>
+    {% include 'composants/controles.html' %}
+  </section>
+</div>
+{% endblock %}
