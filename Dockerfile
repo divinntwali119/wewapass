@@ -7,8 +7,8 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
-# Fichiers statiques collectés dans l'image (servis par WhiteNoise). Valeurs factices : seulement pour le build.
-RUN DEBUG=1 python manage.py collectstatic --noinput
+# Fichiers statiques collectés dans l'image, avec empreinte dans leur nom (servis par WhiteNoise). SECRET_KEY factice : seulement pour le build.
+RUN DEBUG=0 SECRET_KEY=cle-de-construction python manage.py collectstatic --noinput
 
 RUN useradd --create-home appli && mkdir -p /data && chown -R appli /app /data
 USER appli

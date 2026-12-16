@@ -72,6 +72,13 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+# En ligne : chaque fichier statique (images de l'accueil, CSS, polices) reçoit dans son nom une empreinte de son contenu,
+# par exemple hero-1280.3f9a1c2b.webp. Une image ne peut donc jamais être écrasée ni servie en version périmée par le cache.
+if not DEBUG:
+    STORAGES = {
+        'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+        'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'},
+    }
 # Les fichiers déposés ne sont jamais servis directement : voir interface.vues_usagers.fichier_document.
 MEDIA_ROOT = Path(os.environ.get('MEDIA_ROOT', BASE_DIR / 'media'))
 FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
