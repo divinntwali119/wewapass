@@ -211,17 +211,13 @@
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { .arrive, .arrive .roue, .voie, .viseur, .verdict-bulle, .hero-badge, .apparait { animation: none; } html { scroll-behavior: auto; } }
 
-/* Espaces connectés sur grand écran : bannière, menu et barre du haut sont fixes, seul le contenu défile. */
+/* Espaces connectés sur grand écran : menu et barre du haut sont fixes, seul le contenu défile. */
 @media (min-width: 1024px) {
-  .appli-page { padding-top: 1.75rem; }
-  .appli-page .banniere { position: fixed; inset: 0 0 auto 0; z-index: 1300; }
 }
 .appli-page a, .appli-page img { -webkit-user-drag: none; user-drag: none; }
 .appli-page header, .appli-page nav { user-select: none; }
 @media print {
-  .appli-page { padding-top: 0; }
   main { padding-top: 1.5rem !important; }
-  .banniere { display: none; }
   :root, :root.dark { --page: 255 255 255; --surface: 255 255 255; --fg: 0 0 0; --muted: 71 85 105; --line: 203 213 225; }
   .sans-impression { display: none !important; }
   * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
