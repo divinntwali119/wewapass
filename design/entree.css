@@ -291,10 +291,10 @@ html.app { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none
 /* ---------- Espaces connectés : système visuel ----------
    Échelle de tailles : titre de page 28/32 px, titre de bloc 17 px, texte 15 px, détail 13 px, étiquette 12 px.
    Rythme de 8 px. Les parties d'une page se distinguent par leur fond (carte sur fond de page) et par l'espace, jamais par un trait. */
-.appli-page { --page: 242 243 245; --surface: 255 255 255; --subtle: 240 241 243; }
-:root.dark .appli-page { --page: 0 0 0; --surface: 17 17 17; --subtle: 32 32 32; }
+:root { --page: 242 243 245; --surface: 255 255 255; --subtle: 240 241 243; }
+:root.dark { --page: 0 0 0; --surface: 17 17 17; --subtle: 32 32 32; }
 .appli-page main { max-width: 72rem; }
-.appli-page .carte { border-color: transparent; border-radius: 1.25rem; }
+.carte { border-color: transparent; border-radius: 1.25rem; }
 .appli-page .titre { font-size: 1.75rem; line-height: 1.15; letter-spacing: -.03em; font-weight: 800; }
 @media (min-width: 1024px) { .appli-page .titre { font-size: 2rem; } }
 .appli-page .sous-titre { font-size: 1.0625rem; font-weight: 700; letter-spacing: -.01em; }
@@ -397,25 +397,25 @@ a.kpi:active, a.tuile:active { transform: scale(.985); }
 
 /* ---------- Densité : petits affichages, sobres, comme un outil de travail (type GitHub) ----------
    Texte de base 14 px, boutons et champs de 32 à 36 px, cartes serrées. Les cibles tactiles restent à 40 px dans l'application installée. */
-:root:has(.appli-page) { font-size: 14px; }
+html { font-size: 14px; }
 .appli-page svg { stroke-width: 1.5; }
 .appli-page { font-size: 1rem; line-height: 1.45; }
 
 /* Boutons et champs. */
-.appli-page .btn { height: 2rem; padding-inline: .8rem; gap: .4rem; border-radius: .5rem; font-size: .9286rem; font-weight: 600; }
-.appli-page .btn svg { width: 1rem; height: 1rem; }
-.appli-page .champ { height: 2.25rem; padding-inline: .7rem; border-radius: .5rem; font-size: .9286rem; }
-.appli-page textarea.champ { height: auto; min-height: 5rem; padding-block: .5rem; }
-.appli-page .libelle { margin-bottom: .3rem; font-size: .8571rem; font-weight: 600; }
-@media (pointer: coarse) { .appli-page .champ { font-size: 16px; } .appli-page .btn { height: 2.5rem; } }
+.btn { height: 2rem; padding-inline: .8rem; gap: .4rem; border-radius: .5rem; font-size: .9286rem; font-weight: 600; }
+.btn svg { width: 1rem; height: 1rem; }
+.champ { height: 2.25rem; padding-inline: .7rem; border-radius: .5rem; font-size: .9286rem; }
+textarea.champ { height: auto; min-height: 5rem; padding-block: .5rem; }
+.libelle { margin-bottom: .3rem; font-size: .8571rem; font-weight: 600; }
+@media (pointer: coarse) { .champ { font-size: 16px; } .btn { height: 2.5rem; } }
 
 /* Titres. */
-.appli-page .titre { font-size: 1.45rem; line-height: 1.2; letter-spacing: -.02em; }
-.appli-page .sous-titre { font-size: 1rem; font-weight: 600; letter-spacing: 0; }
+.titre { font-size: 1.45rem; line-height: 1.2; letter-spacing: -.02em; }
+.sous-titre { font-size: 1rem; font-weight: 600; letter-spacing: 0; }
 .appli-page .verdict { border-radius: 1rem; padding: 1rem 1.1rem; }
 .appli-page .verdict h1 { font-size: 1.45rem; }
 .appli-page .verdict svg.size-10 { width: 2rem; height: 2rem; }
-.appli-page .carte { border-radius: .9rem; }
+.carte { border-radius: .9rem; }
 .appli-page .carte.divide-y, .appli-page .carte > .divide-y { padding: .3rem; }
 .appli-page .divide-y > * { padding-block: .6rem; }
 .appli-page .carte.divide-y > *, .appli-page .carte > .divide-y > * { border-radius: .6rem; }
@@ -432,14 +432,14 @@ a.kpi:active, a.tuile:active { transform: scale(.985); }
 .cloche b { top: .15rem; right: .05rem; min-width: .95rem; height: .95rem; padding: 0 .22rem; font-size: .58rem; line-height: .95rem; }
 
 /* Pastilles et plaques. */
-.appli-page .statut-vert, .appli-page .statut-orange, .appli-page .statut-rouge, .appli-page .statut-inconnu { font-size: .75rem; }
-.appli-page [class*='statut-'].rounded-full { padding: .1rem .5rem; font-weight: 600; }
-.appli-page .plaque { padding: .05rem .4rem; font-size: .8571rem; border-width: 1.5px; border-radius: .3rem; }
+.statut-vert, .statut-orange, .statut-rouge, .statut-inconnu { font-size: .75rem; }
+[class*='statut-'].rounded-full { padding: .1rem .5rem; font-weight: 600; }
+.plaque { padding: .05rem .4rem; font-size: .8571rem; border-width: 1.5px; border-radius: .3rem; }
 
 /* Tableaux. */
-.appli-page .table { font-size: .9286rem; }
-.appli-page .table th { padding: .6rem .8rem .35rem; font-size: .7143rem; }
-.appli-page .table td { padding: .5rem .8rem; }
+.table { font-size: .9286rem; }
+.table th { padding: .6rem .8rem .35rem; font-size: .7143rem; }
+.table td { padding: .5rem .8rem; }
 
 /* Tableau de bord. */
 .entete-page { margin-bottom: 1rem; gap: .6rem; }
@@ -496,3 +496,25 @@ a.kpi:active, a.tuile:active { transform: scale(.985); }
 .barre-onglets a, .barre-onglets button { gap: .15rem; padding: .35rem .1rem; font-size: .6429rem; border-radius: .6rem; }
 .barre-onglets svg { width: 1.3rem; height: 1.3rem; }
 .app main { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
+
+/* Pages publiques : mêmes proportions, en-tête et pied séparés par leur fond plutôt que par un trait. */
+.entete, .pied, .pied-bas, .menu { border-color: transparent; }
+.entete { background: rgb(var(--surface)); }
+.pied { background: rgb(var(--surface)); }
+.entete > div { height: 3.25rem; }
+.titre-hero { font-size: clamp(2.1rem, 5.6vw, 3.9rem); line-height: 1; letter-spacing: -.03em; }
+.titre-section { font-size: clamp(1.5rem, 3.2vw, 2.3rem); letter-spacing: -.025em; }
+.chapo { margin-top: .75rem; font-size: 1rem; line-height: 1.5; }
+.pied-grille { padding-block: 2rem; }
+.scene-texte h3 { font-size: 1.35rem; }
+.espace-texte { padding: 1rem; }
+.espace-texte h3 { font-size: 1.2rem; }
+.espace-vue { height: 13rem; border-bottom-width: 0; }
+.espace, .question { border-color: transparent; }
+.question summary { padding-block: .8rem; font-size: 1rem; }
+.acces-image { border-radius: 1rem; min-height: 26rem; }
+.app-accueil-haut h1 { font-size: 2.6rem; }
+.app-accueil-haut p { font-size: .9286rem; }
+.app-accueil-bas .btn-principal, .app-accueil-bas .btn-secondaire { height: 2.75rem; font-size: 1rem; border-radius: .75rem; }
+.app-accueil-roles a { height: 2.4rem; font-size: .9286rem; border-radius: .6rem; }
+.marque-entete a, .entete a.inline-flex { font-size: 1.15rem; }
