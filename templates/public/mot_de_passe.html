@@ -1,7 +1,7 @@
 {% extends 'public/base_acces.html' %}
 {% block titre %}Mon mot de passe{% endblock %}
 {% block formulaire %}
-  <form method="post" novalidate class="carte space-y-4 rounded-2xl p-6 sm:p-8">
+  <form method="post" novalidate class="auth-form space-y-4">
     {% csrf_token %}
     <h1 class="titre !mt-0">Choisissez votre mot de passe</h1>
     <p class="text-sm text-muted">{% if obligatoire %}Votre accès a été créé par quelqu’un d’autre : choisissez un mot de passe que vous seul connaissez avant de continuer.{% else %}Choisissez un nouveau mot de passe.{% endif %}</p>

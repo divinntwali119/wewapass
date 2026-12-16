@@ -1,11 +1,10 @@
-{% extends 'public/base_public.html' %}
-{% load static %}
-{% block pleine_largeur %}
-<div class="mx-auto grid max-w-6xl items-stretch gap-6 px-5 py-8 lg:grid-cols-2 lg:py-14">
-  <aside class="acces-image">
-    <img src="{% static 'img/motard-1280.webp' %}" width="1280" height="720" alt="">
-    <div><p class="text-3xl font-bold leading-tight tracking-tight">Vos papiers, au même endroit que votre moto.</p><p class="mt-3 text-sm">Un dossier par engin, un QR, et des dates que vous voyez venir.</p></div>
-  </aside>
-  <div class="mx-auto flex w-full max-w-md flex-col justify-center">{% block formulaire %}{% endblock %}</div>
-</div>
+{% extends 'base.html' %}
+{% block corps %}
+<main class="auth">
+  <a href="{% url 'accueil' %}" class="auth-retour" aria-label="Retour à l’accueil">{% icone 'arrow-left' 'size-6' %}</a>
+  <div class="auth-colonne">
+    <div class="auth-marque">{% icone 'qr-code' 'size-12' %}<span>Wewa Pass</span></div>
+    {% block formulaire %}{% endblock %}
+  </div>
+</main>
 {% endblock %}

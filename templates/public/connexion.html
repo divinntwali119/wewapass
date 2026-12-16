@@ -1,13 +1,14 @@
 {% extends 'public/base_acces.html' %}
 {% block titre %}Se connecter{% endblock %}
 {% block formulaire %}
-  <form method="post" novalidate class="carte space-y-4 rounded-2xl p-6 sm:p-8">
+  <form method="post" novalidate class="auth-form space-y-4">
     {% csrf_token %}
     <h1 class="titre !mt-0">Se connecter</h1>
     <div><label class="libelle" for="telephone">Téléphone</label><input id="telephone" name="telephone" type="tel" class="champ" autocomplete="tel" placeholder="+243 820 000 011" value="{{ saisie.telephone }}" {% if erreurs.telephone %}aria-invalid="true"{% endif %}>{% include 'composants/erreur.html' with message=erreurs.telephone %}</div>
     <div><label class="libelle" for="mdp">Mot de passe</label><input id="mdp" name="mot_de_passe" type="password" class="champ" autocomplete="current-password" {% if erreurs.mot_de_passe %}aria-invalid="true"{% endif %}>{% include 'composants/erreur.html' with message=erreurs.mot_de_passe %}</div>
     <input type="hidden" name="next" value="{{ suivant }}">
     <button class="btn-principal w-full">Se connecter</button>
-    <p class="text-center text-sm text-muted">{% if mode_demo %}Démonstration, sans valeur officielle. {% endif %}<a class="lien" href="{% url 'inscription' %}">Créer un compte</a></p>
+    <p class="text-center text-sm text-muted"><a class="lien" href="{% url 'inscription' %}">Créer un compte propriétaire</a></p>
+    {% if mode_demo %}<p class="text-center text-xs text-muted">Démonstration, sans valeur officielle.</p>{% endif %}
   </form>
 {% endblock %}

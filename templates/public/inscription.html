@@ -1,7 +1,7 @@
 {% extends 'public/base_acces.html' %}
 {% block titre %}Créer un compte{% endblock %}
 {% block formulaire %}
-  <form method="post" novalidate class="carte space-y-4 rounded-2xl p-6 sm:p-8">
+  <form method="post" novalidate class="auth-form space-y-4">
     {% csrf_token %}
     <h1 class="titre !mt-0">Créer un compte</h1>
     <p class="text-sm text-muted">Ce compte est réservé aux propriétaires d’engins. Les conducteurs reçoivent leur accès de leur propriétaire, et les agents du gestionnaire.</p>
