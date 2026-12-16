@@ -5,8 +5,8 @@
 
 @font-face { font-family: Inter; font-weight: 100 900; font-display: swap; src: url('../fonts/inter-latin-wght-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122; }
 @font-face { font-family: Inter; font-weight: 100 900; font-display: swap; src: url('../fonts/inter-latin-ext-wght-normal.woff2') format('woff2'); unicode-range: U+0100-024F, U+1E00-1EFF; }
-@font-face { font-family: Bricolage; font-weight: 200 800; font-display: swap; src: url('../fonts/bricolage-grotesque-latin-wght-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122; }
-@font-face { font-family: Bricolage; font-weight: 200 800; font-display: swap; src: url('../fonts/bricolage-grotesque-latin-ext-wght-normal.woff2') format('woff2'); unicode-range: U+0100-024F, U+1E00-1EFF; }
+@font-face { font-family: Jakarta; font-weight: 200 800; font-display: swap; src: url('../fonts/plus-jakarta-sans-latin-wght-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: Jakarta; font-weight: 200 800; font-display: swap; src: url('../fonts/plus-jakarta-sans-latin-ext-wght-normal.woff2') format('woff2'); unicode-range: U+0100-024F, U+1E00-1EFF; }
 
 :root {
   --page: 248 250 252; --surface: 255 255 255; --subtle: 241 245 249; --fg: 20 21 23; --muted: 90 103 122; --line: 226 232 240;
@@ -21,7 +21,7 @@
 
 @layer base {
   body { @apply bg-page font-sans text-fg antialiased; }
-  h1, h2, h3 { font-family: Bricolage, Inter, system-ui, sans-serif; text-wrap: balance; letter-spacing: -0.015em; }
+  h1, h2, h3 { font-family: Jakarta, Inter, system-ui, sans-serif; text-wrap: balance; letter-spacing: -0.03em; font-weight: 800; }
   :focus-visible { @apply outline-none ring-2 ring-fg ring-offset-2 ring-offset-page; }
 }
 
@@ -100,7 +100,7 @@
   input[type='file'].champ { @apply h-auto py-2; }
   .champ[aria-invalid='true'] { @apply border-rouge; }
   .libelle { @apply mb-1.5 block text-sm font-medium; }
-  .titre { font-family: Bricolage, Inter, system-ui, sans-serif; @apply text-3xl font-bold tracking-tight; }
+  .titre { font-family: Jakarta, Inter, system-ui, sans-serif; @apply text-3xl font-extrabold;  letter-spacing: -.035em; }
   .sous-titre { @apply text-base font-semibold; }
   .table { @apply w-full text-left text-sm; }
   .table th { @apply border-b border-line px-4 py-2.5 text-xs font-medium uppercase tracking-wide text-muted; }
@@ -131,7 +131,7 @@
   .fiche-image { @apply relative; }
   .fiche-image img { @apply block aspect-[16/10] w-full object-cover sm:aspect-[16/7]; object-position: center 6%; }
   .fiche-reponse { @apply flex flex-col justify-between gap-5 p-6 sm:flex-row sm:items-end sm:px-8; }
-  .fiche-mot { font-family: Bricolage, Inter, system-ui, sans-serif; font-size: clamp(2.5rem, 6vw, 4rem); font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
+  .fiche-mot { font-family: Jakarta, Inter, system-ui, sans-serif; font-size: clamp(2.5rem, 6vw, 4rem); font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
   .fiche-qui { @apply text-sm sm:text-right; }
   .fiche-qui strong { @apply block text-lg font-semibold; }
   .fiche-defauts { @apply grid gap-3 px-6 pt-6 sm:grid-cols-2 sm:px-8; }
@@ -249,9 +249,9 @@ html.app { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none
 .app .marque-app { align-items: center; gap: .7rem; min-width: 0; }
 .app .marque-app svg { stroke-width: 1.5; }
 .app .marque-app span { display: flex; flex-direction: column; line-height: 1.05; }
-.app .marque-app b { font-family: Bricolage, Inter, system-ui, sans-serif; font-size: 1.6rem; font-weight: 800; letter-spacing: -.03em; }
+.app .marque-app b { font-family: Jakarta, Inter, system-ui, sans-serif; font-size: 1.6rem; font-weight: 800; letter-spacing: -.03em; }
 .app .marque-app small { margin-top: .15rem; font-size: .75rem; color: rgb(var(--muted)); }
-.app .marque-entete a { font-family: Bricolage, Inter, system-ui, sans-serif; font-size: 1.6rem; font-weight: 800; letter-spacing: -.03em; }
+.app .marque-entete a { font-family: Jakarta, Inter, system-ui, sans-serif; font-size: 1.6rem; font-weight: 800; letter-spacing: -.03em; }
 .app .marque-entete a > span { background: none; color: inherit; width: auto; height: auto; }
 .app .marque-entete a svg { width: 1.75rem; height: 1.75rem; stroke-width: 1.5; }
 .app .entete { border-bottom-width: 0; }
@@ -344,7 +344,7 @@ html.app { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none
 .kpi, .tuile { display: flex; flex-direction: column; gap: .5rem; padding: 1.25rem; transition: background-color .15s, transform .15s; }
 a.kpi:hover, a.tuile:hover { background: rgb(var(--subtle)); }
 a.kpi:active, a.tuile:active { transform: scale(.985); }
-.kpi-n { order: 2; font-family: Bricolage, Inter, system-ui, sans-serif; font-size: 2.5rem; font-weight: 800; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.kpi-n { order: 2; font-family: Jakarta, Inter, system-ui, sans-serif; font-size: 2.5rem; font-weight: 800; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
 .kpi-label { order: 1; display: flex; align-items: center; gap: .5rem; font-size: .8125rem; font-weight: 500; color: rgb(var(--muted)); }
 .kpi-part { order: 3; font-size: .8125rem; color: rgb(var(--muted)); }
 .tuile { gap: .6rem; padding: 1.1rem 1.25rem; }
@@ -356,7 +356,7 @@ a.kpi:active, a.tuile:active { transform: scale(.985); }
 .bloc { padding: 1.5rem; }
 .bloc h2 { font-size: 1.0625rem; font-weight: 700; letter-spacing: -.01em; }
 .bloc h3 { font-size: .8125rem; font-weight: 600; color: rgb(var(--muted)); }
-.gros-pourcentage { margin-top: .75rem; font-family: Bricolage, Inter, system-ui, sans-serif; font-size: 3.25rem; font-weight: 800; line-height: 1; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+.gros-pourcentage { margin-top: .75rem; font-family: Jakarta, Inter, system-ui, sans-serif; font-size: 3.25rem; font-weight: 800; line-height: 1; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
 .gros-pourcentage small { font-family: Inter, system-ui, sans-serif; font-size: 1rem; font-weight: 500; letter-spacing: 0; color: rgb(var(--muted)); }
 .segments { display: flex; gap: 3px; height: .75rem; margin-top: 1.25rem; overflow: hidden; border-radius: 999px; background: rgb(var(--subtle)); }
 .segments > span { min-width: 0; border-radius: 999px; }
@@ -613,7 +613,7 @@ input[type='file'].champ::file-selector-button { height: 1.7rem; margin-right: .
 .profil-icone svg { width: 1.25rem; height: 1.25rem; stroke-width: 1.5; }
 .btn-pilule { display: inline-flex; align-items: center; height: 2rem; padding-inline: 1rem; border-radius: 999px; background: rgb(var(--fg)); color: rgb(var(--page)); font-size: .9286rem; font-weight: 600; transition: transform .15s; }
 .btn-pilule:active { transform: scale(.97); }
-.profil-nom { margin-top: .7rem; font-family: Bricolage, Inter, system-ui, sans-serif; font-size: 1.4rem; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; }
+.profil-nom { margin-top: .7rem; font-family: Jakarta, Inter, system-ui, sans-serif; font-size: 1.4rem; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; }
 .profil-poignee { margin-top: .1rem; font-size: .9286rem; color: rgb(var(--muted)); }
 .profil-stats { display: flex; flex-wrap: wrap; gap: .25rem 1.1rem; margin-top: .7rem; font-size: .9286rem; color: rgb(var(--muted)); }
 .profil-stats b { color: rgb(var(--fg)); font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -640,7 +640,7 @@ input[type='file'].champ::file-selector-button { height: 1.7rem; margin-right: .
 :root.dark:has(.auth) { --page: 0 0 0; }
 .auth { display: flex; flex-direction: column; align-items: center; min-height: 100dvh; padding: 1.5rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom)); background: rgb(var(--page)); }
 .auth-colonne { width: 100%; max-width: 21rem; margin-block: auto; }
-.auth-marque { display: flex; flex-direction: column; align-items: center; gap: .6rem; margin-bottom: 1.6rem; font-family: Bricolage, Inter, system-ui, sans-serif; font-size: 1.9rem; font-weight: 800; letter-spacing: -.035em; line-height: 1; }
+.auth-marque { display: flex; flex-direction: column; align-items: center; gap: .6rem; margin-bottom: 1.6rem; font-family: Jakarta, Inter, system-ui, sans-serif; font-size: 1.9rem; font-weight: 800; letter-spacing: -.035em; line-height: 1; }
 .auth-marque svg { width: 3rem; height: 3rem; stroke-width: 1.25; }
 .auth-retour { position: fixed; top: max(.9rem, env(safe-area-inset-top)); left: 1rem; z-index: 2; color: rgb(var(--fg)); }
 .auth-retour svg { stroke-width: 1.5; }
