@@ -3,12 +3,13 @@
 Les vues ne passent que par les fonctions publiques d'ici : c'est la couture entre l'interface et la base.
 """
 import random
-from datetime import timedelta
+from datetime import date, datetime, time, timedelta
 
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.db.models import Count, Q
+from django.urls import reverse
 from django.utils import timezone
 
 from certification import emission
@@ -605,3 +606,83 @@ def journal(limite=200):
                        'action': LIBELLES_ACTIONS.get(j.action, j.action.replace('_', ' ').capitalize()),
                        'objet': f'{j.objet_type} n°{j.objet_id}' if j.objet_type else '', 'details': j.details})
     return lignes
+
+
+# --- Notifications -----------------------------------------------------------
+# Rien n'est stocké à part « vues jusqu'à quand » : la liste se calcule à partir des documents, des engins, des rappels
+# et des contrôles, donc elle ne peut jamais être en retard sur la réalité.
+
+def _heure(quand):
+    if isinstance(quand, datetime):
+        return quand
+    return timezone.make_aware(datetime.combine(quand, time(8, 0)))
+
+
+def notifications(user, limite=50):
+    """Les notifications de cette personne, de la plus récente à la plus ancienne."""
+    from comptes.models import JournalAudit
+    from notifications.models import Rappel
+
+    items = []
+
+    def ajouter(quand, titre, texte, url, icone, niveau='info'):
+        items.append({'quand': _heure(quand), 'titre': titre, 'texte': texte, 'url': url, 'icone': icone, 'niveau': niveau})
+
+    def decisions(documents):
+        for d in documents:
+            sujet = d.engin.plaque if d.engin_id else d.conducteur.nom_complet
+            if d.statut == 'valide':
+                ajouter(d.valide_le, 'Document validé', f'{d.type.libelle}, {sujet}', '', 'circle-check', 'vert')
+            else:
+                ajouter(d.valide_le, 'Document rejeté', f'{d.type.libelle}, {sujet}. {d.motif_rejet}'.strip(), '', 'circle-x', 'rouge')
+
+    for r in Rappel.objects.filter(destinataire=user).select_related('document__type', 'document__engin', 'document__conducteur'):
+        d = r.document
+        sujet = d.engin.plaque if d.engin_id else d.conducteur.nom_complet
+        reste = (d.date_expiration - aujourd_hui()).days if d.date_expiration else r.seuil_jours
+        ajouter(r.envoye_le, f'{d.type.libelle} : à renouveler', f'{sujet}. Expire dans {max(reste, 0)} jour{"s" if reste > 1 else ""}.',
+                reverse('engin', args=[d.engin_id]) if user.role == 'proprietaire' and d.engin_id else '', 'clock', 'orange')
+
+    if user.role == 'proprietaire':
+        mes = {e.id: e for e in Engin.objects.filter(proprietaire=user)}
+        decisions(Document.objects.filter(engin__in=mes, valide_le__isnull=False).select_related('type', 'engin', 'conducteur')[:40])
+        for j in JournalAudit.objects.filter(objet_type='Engin', objet_id__in=list(mes), action__in=('engin_reconnu', 'engin_refuse'))[:20]:
+            e = mes[j.objet_id]
+            if j.action == 'engin_reconnu':
+                ajouter(j.cree_le, 'Engin reconnu', f'{e.plaque} est reconnu : son QR est prêt et vous pouvez ajouter un conducteur.',
+                        reverse('engin', args=[e.id]), 'shield-check', 'vert')
+            else:
+                ajouter(j.cree_le, 'Dossier refusé', f'{e.plaque}. {j.details.get("motif", "")}'.strip(), reverse('engin', args=[e.id]), 'circle-x', 'rouge')
+        for c in Controle.objects.filter(engin__in=mes, est_vole=True)[:5]:
+            ajouter(c.scanne_le, 'Engin volé scanné', f'{c.engin.plaque} a été scanné{(" : " + c.lieu) if c.lieu else ""}.',
+                    reverse('engin', args=[c.engin_id]), 'triangle-alert', 'rouge')
+    elif user.role == 'conducteur':
+        decisions(Document.objects.filter(conducteur=user, valide_le__isnull=False).select_related('type', 'engin', 'conducteur')[:20])
+        for c in Controle.objects.filter(conducteur_present=user).select_related('engin', 'agent')[:20]:
+            libelle = dict(Controle.STATUTS).get(c.statut_constate, c.statut_constate)
+            ajouter(c.scanne_le, f'Contrôle : {libelle}', f'{c.engin.plaque if c.engin_id else ""}, par {c.agent.nom_complet if c.agent_id else "un agent"}.',
+                    reverse('mes_controles'), 'scan-line', 'vert' if c.statut_constate == 'vert' else 'rouge' if c.statut_constate == 'rouge' else 'orange')
+    elif user.role == 'gestionnaire':
+        for d in Document.objects.filter(statut='soumis').select_related('type', 'engin', 'conducteur')[:30]:
+            sujet = d.engin.plaque if d.engin_id else d.conducteur.nom_complet
+            ajouter(d.date_depot, 'Document à valider', f'{d.type.libelle}, {sujet}', reverse('fiche_document', args=[d.id]), 'file-check')
+        for e in Engin.objects.filter(dossier='en_attente').select_related('proprietaire'):
+            ajouter(e.date_creation, 'Engin à examiner', f'{e.plaque}, propriétaire {e.proprietaire.nom_complet}', reverse('engin_supervision', args=[e.id]), 'bike')
+        for sg in Signalement.objects.filter(traite=False)[:20]:
+            ajouter(sg.cree_le, 'Signalement à traiter', sg.description[:90], reverse('signalements'), 'flag', 'orange')
+        for c in Controle.objects.filter(est_vole=True, scanne_le__gte=timezone.now() - timedelta(days=1)).select_related('engin')[:10]:
+            ajouter(c.scanne_le, 'Engin volé scanné', f'{c.engin.plaque if c.engin_id else ""}{(" : " + c.lieu) if c.lieu else ""}',
+                    reverse('engin_supervision', args=[c.engin_id]) if c.engin_id else '', 'triangle-alert', 'rouge')
+    items.sort(key=lambda n: n['quand'], reverse=True)
+    vues = user.notifications_vues_le
+    for n in items:
+        n['nouvelle'] = vues is None or n['quand'] > vues
+    return items[:limite]
+
+
+def nb_notifications_nouvelles(user):
+    return sum(1 for n in notifications(user) if n['nouvelle'])
+
+
+def marquer_notifications_vues(user):
+    Utilisateur.objects.filter(id=user.id).update(notifications_vues_le=timezone.now())

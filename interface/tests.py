@@ -513,3 +513,36 @@ class AppInstallee(Base):
             self.assertContains(page, 'barre-onglets')
             self.assertContains(page, f'<span>{onglet}</span>')
             self.assertContains(page, '<b>Wewa Pass</b>')
+
+
+class Notifications(Base):
+    def test_la_cloche_remplace_le_theme_dans_la_barre_du_haut_et_le_theme_passe_dans_le_menu(self):
+        self.entrer('proprietaire')
+        page = self.client.get(reverse('mes_engins')).content.decode()
+        self.assertIn('class="cloche"', page)
+        self.assertEqual(page.count('data-theme'), 1)          # un seul interrupteur : celui du menu
+
+    def test_le_proprietaire_est_prevenu_d_une_decision_sur_ses_documents(self):
+        from interface import donnees
+        engin = self.engin('1234 AB/01')
+        doc = Document.objects.filter(engin=engin).first()
+        gest = Utilisateur.objects.get(telephone=DEMO['gestionnaire'])
+        donnees.decider(doc.id, False, 'Photo floue', acteur=gest)
+        self.entrer('proprietaire')
+        page = self.client.get(reverse('notifications'))
+        self.assertContains(page, 'Document rejeté')
+        self.assertContains(page, 'Photo floue')
+
+    def test_les_nouveautes_se_vident_apres_lecture(self):
+        self.entrer('gestionnaire')
+        avant = self.client.get(reverse('tableau')).context['nb_notifications']
+        self.assertGreater(int(avant), 0)                      # des documents attendent le gestionnaire
+        self.client.get(reverse('notifications'))
+        self.assertEqual(int(self.client.get(reverse('tableau')).context['nb_notifications']), 0)
+
+    def test_chaque_role_ouvre_sa_boite(self):
+        for role in ('proprietaire', 'conducteur', 'agent', 'gestionnaire'):
+            self.entrer(role)
+            self.assertEqual(self.client.get(reverse('notifications')).status_code, 200)
+        self.client.logout()
+        self.assertEqual(self.client.get(reverse('notifications')).status_code, 302)

@@ -224,6 +224,16 @@ html { scroll-behavior: smooth; }
 }
 
 
+/* Cloche de notifications : l'icône seule, sans cadre ; le nombre de nouveautés est une pastille de couleur. */
+.cloche { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; border-radius: .9rem; color: rgb(var(--fg)); transition: transform .15s; touch-action: manipulation; }
+.cloche:active { transform: scale(.92); }
+.cloche svg { width: 1.6rem; height: 1.6rem; stroke-width: 1.5; }
+.cloche b { position: absolute; top: .2rem; right: .1rem; min-width: 1.1rem; height: 1.1rem; padding: 0 .28rem; border-radius: 999px; background: rgb(var(--rouge)); color: rgb(var(--page)); font-size: .65rem; font-weight: 700; line-height: 1.1rem; text-align: center; }
+/* Liste de notifications : icône seule à gauche, monochrome (couleur du texte) ; la nature se lit dans le titre. */
+.notif-icone { flex: none; display: block; padding-top: .1rem; color: rgb(var(--fg)); }
+.notif-icone svg { stroke-width: 1.5; }
+.notif-nouvelle { font-size: .6875rem; font-weight: 700; color: rgb(var(--rouge)); }
+
 /* ---------- Application installée (écran d'accueil du téléphone) ----------
    Rien de ceci ne s'applique dans un navigateur : la classe `app` n'est posée que si le site est lancé comme une application. */
 .app-only { display: none; }

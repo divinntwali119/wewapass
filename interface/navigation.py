@@ -1,7 +1,7 @@
 """Menu latéral de chaque espace et réglages utiles à tous les gabarits."""
 from django.conf import settings
 from django.urls import reverse
-from django.utils.functional import SimpleLazyObject
+from django.utils.functional import SimpleLazyObject, lazy
 
 ESPACES = {
     'proprietaire': ('Propriétaire', [
@@ -34,6 +34,8 @@ def _code_demo():
 def menu(request):
     commun = {'mode_demo': settings.MODE_DEMO, 'code_demo': SimpleLazyObject(_code_demo)}
     cle = request.path.strip('/').split('/')[0]
+    if cle == 'notifications' and request.user.is_authenticated:
+        cle = ROLE_ESPACE[request.user.role]      # la boîte de notifications s'affiche dans l'espace de la personne
     if cle not in ESPACES or not request.user.is_authenticated:
         return commun
     role, liens = ESPACES[cle]
@@ -43,4 +45,6 @@ def menu(request):
         url = reverse(nom)
         actif = request.path == url or (url != racine and request.path.startswith(url))
         entrees.append({'url': url, 'libelle': libelle, 'court': COURT.get(nom, libelle), 'icone': icone, 'actif': actif})
-    return {**commun, 'menu': entrees, 'role': role, 'utilisateur': request.user.nom_complet}
+    from . import donnees
+    nouvelles = lazy(lambda: donnees.nb_notifications_nouvelles(request.user), int)()   # calculé seulement si le gabarit l'affiche
+    return {**commun, 'menu': entrees, 'role': role, 'utilisateur': request.user.nom_complet, 'nb_notifications': nouvelles}

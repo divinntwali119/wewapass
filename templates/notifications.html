@@ -1,0 +1,21 @@
+{% extends 'coquille.html' %}
+{% block titre %}Notifications{% endblock %}
+{% block contenu %}
+<h1 class="titre !mt-0 mb-6">Notifications</h1>
+{% if notifications %}
+<div class="max-w-2xl space-y-3">
+  {% for n in notifications %}
+  {% if n.url %}<a href="{{ n.url }}" class="carte flex gap-4 p-4 hover:bg-subtle">{% else %}<div class="carte flex gap-4 p-4">{% endif %}
+    <span class="notif-icone notif-{{ n.niveau }}">{% icone n.icone 'size-6' %}</span>
+    <span class="min-w-0 flex-1">
+      <span class="flex items-center gap-2"><b class="text-[15px] {% if not n.nouvelle %}font-medium{% endif %}">{{ n.titre }}</b>{% if n.nouvelle %}<span class="notif-nouvelle">Nouveau</span>{% endif %}</span>
+      <span class="mt-0.5 block text-sm text-muted">{{ n.texte }}</span>
+      <span class="mt-1 block text-xs text-muted">Il y a {{ n.quand|timesince }}</span>
+    </span>
+  {% if n.url %}</a>{% else %}</div>{% endif %}
+  {% endfor %}
+</div>
+{% else %}
+<div class="carte max-w-2xl p-8 text-center text-sm text-muted">Rien de nouveau pour l’instant.</div>
+{% endif %}
+{% endblock %}

@@ -53,6 +53,7 @@ class Utilisateur(AbstractBaseUser, PermissionsMixin):
     # Les conducteurs sont créés par leur propriétaire, les agents par le gestionnaire : on garde qui a créé le compte.
     cree_par = models.ForeignKey('self', null=True, blank=True, on_delete=models.SET_NULL, related_name='comptes_crees')
     doit_changer_mot_de_passe = models.BooleanField(default=False)
+    notifications_vues_le = models.DateTimeField(null=True, blank=True)
 
     objects = GestionnaireUtilisateurs()
     USERNAME_FIELD = 'telephone'

@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.urls import path
 
-from interface import vues_agent, vues_gestionnaire, vues_publiques, vues_usagers
+from interface import vues_agent, vues_gestionnaire, vues_notifications, vues_publiques, vues_usagers
 
 urlpatterns = [
     path('', vues_publiques.accueil, name='accueil'),
@@ -12,6 +12,7 @@ urlpatterns = [
     path('demo/<str:role>/', vues_publiques.demo, name='demo'),
     path('gestion-interne/', admin.site.urls),
     path('v/<str:code>/', vues_publiques.verification, name='verification'),
+    path('notifications/', vues_notifications.centre, name='notifications'),
     path('manifest.webmanifest', vues_publiques.manifeste, name='manifeste'),
     path('sw.js', vues_publiques.service_worker, name='service_worker'),
     path('hors-ligne/', vues_publiques.hors_ligne, name='hors_ligne'),

@@ -15,7 +15,10 @@
           <li><a href="{{ e.url }}" {% if e.actif %}aria-current="page"{% endif %} class="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors {% if e.actif %}bg-subtle font-semibold text-fg{% else %}text-muted hover:bg-subtle hover:text-fg{% endif %}">{% icone e.icone %}{{ e.libelle }}</a></li>
         {% endfor %}
       </ul>
-      <form method="post" action="{% url 'deconnexion' %}" class="app-only mt-auto px-2">{% csrf_token %}<button class="btn-secondaire w-full">{% icone 'log-out' %}Se déconnecter</button></form>
+      <div class="mt-auto space-y-2 px-2">
+        <button type="button" data-theme class="btn-secondaire w-full"><span class="inline-flex items-center gap-2 dark:hidden">{% icone 'moon' %}Mode sombre</span><span class="hidden items-center gap-2 dark:inline-flex">{% icone 'sun' %}Mode clair</span></button>
+        <form method="post" action="{% url 'deconnexion' %}" class="app-only">{% csrf_token %}<button class="btn-secondaire w-full">{% icone 'log-out' %}Se déconnecter</button></form>
+      </div>
     </nav>
   </div>
   <div class="flex min-h-screen min-w-0 flex-1 flex-col lg:ml-64">
@@ -24,7 +27,7 @@
       <a href="{% url 'accueil' %}" class="app-only app-flex marque-app" aria-label="Wewa Pass">{% icone 'qr-code' 'size-7' %}<span><b>Wewa Pass</b><small>{{ role }}</small></span></a>
       <p class="site-only min-w-0 flex-1 truncate text-sm font-semibold lg:font-normal lg:text-muted">{{ role }}</p>
       <span class="app-only flex-1"></span>
-      {% include 'composants/theme.html' %}
+      <a href="{% url 'notifications' %}" class="cloche" aria-label="Notifications{% if nb_notifications %}, {{ nb_notifications }} nouvelle{{ nb_notifications|pluralize }}{% endif %}">{% icone 'bell' 'size-6' %}{% if nb_notifications %}<b>{% if nb_notifications > 9 %}9+{% else %}{{ nb_notifications }}{% endif %}</b>{% endif %}</a>
       <form method="post" action="{% url 'deconnexion' %}" class="site-only">{% csrf_token %}<button class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-2 text-sm text-muted hover:bg-subtle hover:text-fg">{% icone 'log-out' %}<span class="hidden sm:inline">Se déconnecter</span></button></form>
     </header>
     <main class="apparait mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:pt-20">
