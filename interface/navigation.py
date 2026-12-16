@@ -36,9 +36,4 @@ def menu(request):
         url = reverse(nom)
         actif = request.path == url or (url != racine and request.path.startswith(url))
         entrees.append({'url': url, 'libelle': libelle, 'icone': icone, 'actif': actif})
-    roles = []
-    if settings.MODE_DEMO:
-        roles = [{'libelle': r, 'url': reverse('demo', args=[k]), 'actif': k == request.user.role}
-                 for k, r in (('proprietaire', 'Propriétaire'), ('conducteur', 'Conducteur'),
-                              ('agent', 'Agent de contrôle'), ('gestionnaire', 'Gestionnaire'))]
-    return {**commun, 'menu': entrees, 'roles': roles, 'role': role, 'utilisateur': request.user.nom_complet}
+    return {**commun, 'menu': entrees, 'role': role, 'utilisateur': request.user.nom_complet}

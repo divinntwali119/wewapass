@@ -15,14 +15,6 @@
           <li><a href="{{ e.url }}" {% if e.actif %}aria-current="page"{% endif %} class="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors {% if e.actif %}bg-subtle font-semibold text-fg{% else %}text-muted hover:bg-subtle hover:text-fg{% endif %}">{% icone e.icone %}{{ e.libelle }}</a></li>
         {% endfor %}
       </ul>
-      {% if roles %}<div class="mt-auto">
-        <p class="mb-1.5 px-2.5 text-xs font-medium text-muted">Voir la démonstration comme</p>
-        <ul class="space-y-0.5">
-          {% for r in roles %}
-            <li><a href="{{ r.url }}" class="block rounded-md px-2.5 py-1.5 text-sm {% if r.actif %}font-semibold{% else %}text-muted hover:bg-subtle hover:text-fg{% endif %}">{{ r.libelle }}</a></li>
-          {% endfor %}
-        </ul>
-      </div>{% endif %}
     </nav>
   </div>
   <div class="flex min-h-screen min-w-0 flex-1 flex-col lg:ml-64">
