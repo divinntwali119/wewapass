@@ -46,7 +46,7 @@ def ajouter_engin(request):
             erreurs['district'] = 'Choisissez un district.'
         if not erreurs:
             engin = donnees.ajouter_engin(saisie, request.user.id, request.user)
-            messages.success(request, 'Engin ajouté. Affectez un conducteur et déposez ses documents.')
+            messages.success(request, 'Engin ajouté. Déposez ses documents : le gestionnaire les examinera, puis reconnaîtra votre engin.')
             return redirect('engin', engin['id'])
     return render(request, 'proprietaire/ajouter.html',
                   {'erreurs': erreurs, 'saisie': request.POST, 'districts': donnees.DISTRICTS})
@@ -58,8 +58,43 @@ def engin(request, pk):
     f = donnees.fiche(brut)
     return render(request, 'proprietaire/engin.html', {
         'engin': f, 'pieces': donnees.pieces(brut), 'controles': donnees.liste_controles(engin_id=pk, limite=5),
-        'url_qr': request.build_absolute_uri(reverse('verification', args=[f['code']])),
+        'url_qr': request.build_absolute_uri(reverse('verification', args=[f['code']])) if f['code'] else '',
+        'erreurs_conducteur': {}, 'saisie_conducteur': {},
     })
+
+
+@proprietaire
+@require_POST
+def ajouter_conducteur(request, pk):
+    """Le propriétaire crée le compte de son conducteur (téléphone + mot de passe provisoire) et l'affecte."""
+    brut = _mon_engin(request, pk)
+    p = request.POST
+    personne, erreurs = donnees.creer_conducteur(pk, p.get('prenom', '').strip(), p.get('nom', '').strip(),
+                                                 p.get('telephone', ''), p.get('mot_de_passe', ''), request.user)
+    if personne:
+        messages.success(request, f'Compte créé pour {personne["prenom"]} {personne["nom"]}. Donnez-lui son numéro et ce mot de passe : '
+                                  'il choisira le sien à sa première connexion.')
+        return redirect('engin', pk)
+    f = donnees.fiche(brut)
+    return render(request, 'proprietaire/engin.html', {
+        'engin': f, 'pieces': donnees.pieces(brut), 'controles': donnees.liste_controles(engin_id=pk, limite=5),
+        'url_qr': request.build_absolute_uri(reverse('verification', args=[f['code']])) if f['code'] else '',
+        'erreurs_conducteur': erreurs, 'saisie_conducteur': p,
+    })
+
+
+@proprietaire
+def conducteurs(request):
+    """Les conducteurs créés par ce propriétaire : réinitialiser leur mot de passe, désactiver ou réactiver leur accès."""
+    if request.method == 'POST':
+        erreur = donnees.agir_sur_compte(request.user, request.POST.get('id') or 0, 'conducteur',
+                                         request.POST.get('action', ''), request.POST.get('mot_de_passe', ''))
+        if erreur:
+            messages.error(request, erreur)
+        else:
+            messages.success(request, 'Fait.')
+        return redirect('conducteurs')
+    return render(request, 'proprietaire/conducteurs.html', {'conducteurs': donnees.liste_conducteurs(request.user.id)})
 
 
 @proprietaire
@@ -137,6 +172,9 @@ def deposer_document(request, pk):
 @proprietaire
 def carte_qr(request, pk):
     f = donnees.fiche(_mon_engin(request, pk))
+    if not f['code']:
+        messages.error(request, 'Le QR sera disponible quand le gestionnaire aura reconnu votre engin.')
+        return redirect('engin', pk)
     url = request.build_absolute_uri(reverse('verification', args=[f['code']]))
     return render(request, 'proprietaire/carte_qr.html', {'engin': f, 'url_qr': url})
 
@@ -147,7 +185,7 @@ def mon_statut(request):
     a_faire = [p for p in donnees.pieces(engin) if p['niveau'] != 'vert'] if engin else []
     return render(request, 'conducteur/statut.html', {
         'engin': engin, 'a_faire': a_faire, 'conducteur': donnees.personne(request.user),
-        'url_qr': request.build_absolute_uri(reverse('verification', args=[engin['code']])) if engin else '',
+        'url_qr': request.build_absolute_uri(reverse('verification', args=[engin['code']])) if engin and engin['code'] else '',
     })
 
 

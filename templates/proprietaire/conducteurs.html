@@ -1,0 +1,27 @@
+{% extends 'coquille.html' %}
+{% block titre %}Mes conducteurs{% endblock %}
+{% block contenu %}
+<h1 class="titre !mt-0">Mes conducteurs</h1>
+<p class="mb-6 max-w-2xl text-sm text-muted">Vous créez le compte de vos conducteurs depuis la fiche d’un engin reconnu. Ici, vous réinitialisez un mot de passe oublié ou vous coupez un accès.</p>
+{% if conducteurs %}
+<div class="carte divide-y divide-line">
+  {% for c in conducteurs %}
+  <div class="flex flex-wrap items-center gap-3 p-4">
+    <div class="min-w-0 flex-1">
+      <p class="font-semibold">{{ c.prenom }} {{ c.nom }}{% if not c.actif %} <span class="text-xs font-normal text-muted">(accès coupé)</span>{% endif %}</p>
+      <p class="text-sm text-muted">{{ c.telephone }}{% if c.engin %}, conduit <a class="lien" href="{% url 'engin' c.engin.id %}">{{ c.engin.plaque }}</a>{% else %}, aucun engin{% endif %}{% if c.doit_changer %}, n’a pas encore choisi son mot de passe{% endif %}</p>
+    </div>
+    <form method="post" class="flex flex-wrap items-center gap-2">
+      {% csrf_token %}<input type="hidden" name="id" value="{{ c.id }}">
+      <input name="mot_de_passe" type="text" class="champ h-9 w-44" placeholder="Nouveau mot de passe" autocomplete="off">
+      <button name="action" value="reinitialiser" class="btn-secondaire h-9 px-3">Réinitialiser</button>
+      {% if c.actif %}<button name="action" value="desactiver" class="btn-danger h-9 px-3" onclick="return confirm('Couper l’accès de ce conducteur ?')">Couper l’accès</button>
+      {% else %}<button name="action" value="activer" class="btn-secondaire h-9 px-3">Rétablir</button>{% endif %}
+    </form>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="carte p-6 text-sm text-muted">Vous n’avez pas encore de conducteur. Ouvrez la fiche d’un engin reconnu pour en créer un.</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends 'coquille.html' %}
+{% block titre %}Agents de contrôle{% endblock %}
+{% block contenu %}
+<div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+  <div><h1 class="titre !mt-0">Agents de contrôle</h1><p class="mt-1 max-w-2xl text-sm text-muted">Seul le gestionnaire crée un agent et lui remet son accès. Vous voyez ici l’activité de chacun.</p></div>
+  <a href="{% url 'nouvel_agent' %}" class="btn-principal">{% icone 'plus' %}Nouvel agent</a>
+</div>
+{% if agents %}
+<div class="carte divide-y divide-line">
+  {% for a in agents %}
+  <div class="flex flex-wrap items-center gap-3 p-4">
+    <div class="min-w-0 flex-1 basis-60">
+      <p class="font-semibold">{{ a.prenom }} {{ a.nom }}{% if not a.actif %} <span class="text-xs font-normal text-muted">(accès coupé)</span>{% endif %}</p>
+      <p class="text-sm text-muted">{{ a.telephone }}{% if a.matricule %}, matricule {{ a.matricule }}{% endif %}{% if a.service %}, {{ a.service }}{% endif %}{% if a.district %}, {{ a.district }}{% endif %}{% if a.doit_changer %}, n’a pas encore choisi son mot de passe{% endif %}</p>
+      <p class="mt-1 text-sm">{{ a.scans }} scan{{ a.scans|pluralize }}{% if a.scans %}, {{ a.part_rouges }} % en défaut, dernier le {{ a.dernier_scan|date:'d/m H:i' }}{% endif %}</p>
+    </div>
+    <form method="post" class="flex flex-wrap items-center gap-2">
+      {% csrf_token %}<input type="hidden" name="id" value="{{ a.id }}">
+      <input name="mot_de_passe" type="text" class="champ h-9 w-44" placeholder="Nouveau mot de passe" autocomplete="off">
+      <button name="action" value="reinitialiser" class="btn-secondaire h-9 px-3">Réinitialiser</button>
+      {% if a.actif %}<button name="action" value="desactiver" class="btn-danger h-9 px-3" onclick="return confirm('Couper l’accès de cet agent ?')">Couper l’accès</button>
+      {% else %}<button name="action" value="activer" class="btn-secondaire h-9 px-3">Rétablir</button>{% endif %}
+    </form>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="carte p-6 text-sm text-muted">Aucun agent pour l’instant. Créez le premier avec « Nouvel agent ».</div>
+{% endif %}
+{% endblock %}

@@ -1,4 +1,4 @@
-"""Espace gestionnaire : validation, tableau de bord, carte des scans."""
+"""Espace gestionnaire : validation, reconnaissance des engins, agents, tableau de bord, carte des scans, journal."""
 from django.contrib import messages
 from django.http import Http404, JsonResponse
 from django.shortcuts import redirect, render
@@ -33,7 +33,7 @@ def tableau(request):
     du_jour = donnees.controles_filtres({'periode': 'jour'})
     return render(request, 'gestionnaire/tableau.html', {
         'total': len(engins), 'par_statut': par_statut, 'par_district': par_district,
-        'attente': donnees.a_valider(), 'controles': du_jour[:8], 'nb_controles': len(du_jour),
+        'attente': donnees.a_valider(), 'a_reconnaitre': sum(e['dossier'] == 'en_attente' for e in engins), 'controles': du_jour[:8], 'nb_controles': len(du_jour),
         # Une alerte par engin volé : son scan le plus récent.
         'alertes': list({c['engin']: c for c in reversed(du_jour) if c['vole']}.values()),
     })
@@ -69,7 +69,9 @@ def fiche_document(request, pk):
 @gestionnaire
 def engins(request):
     liste = donnees.liste_engins()
-    statut, district, texte = (request.GET.get(k, '').strip() for k in ('statut', 'district', 'q'))
+    statut, district, texte, dossier = (request.GET.get(k, '').strip() for k in ('statut', 'district', 'q', 'dossier'))
+    if dossier:
+        liste = [e for e in liste if e['dossier'] == dossier]
     if statut:
         liste = [e for e in liste if e['statut'] == statut]
     if district:
@@ -87,7 +89,17 @@ def engin(request, pk):
         raise Http404('Engin introuvable')
     if request.method == 'POST':
         motif = request.POST.get('motif', '').strip()
-        if request.POST.get('lever'):
+        decision = request.POST.get('dossier')
+        if decision == 'reconnaitre':
+            ok, erreur = donnees.reconnaitre(pk, request.user)
+            (messages.success if ok else messages.error)(request, 'Engin reconnu : son QR est émis, le propriétaire peut ajouter son conducteur.' if ok else erreur)
+        elif decision == 'refuser':
+            if motif:
+                donnees.refuser(pk, motif, request.user)
+                messages.success(request, 'Dossier refusé. Le propriétaire voit le motif.')
+            else:
+                messages.error(request, 'Écrivez le motif du refus.')
+        elif request.POST.get('lever'):
             donnees.suspendre(pk, '', request.user)
             messages.success(request, 'Suspension levée.')
         elif motif:
@@ -97,7 +109,8 @@ def engin(request, pk):
             messages.error(request, 'Écrivez le motif de la suspension.')
         return redirect('engin_supervision', pk)
     return render(request, 'gestionnaire/engin.html', {
-        'engin': donnees.fiche(brut), 'pieces': donnees.pieces(brut), 'controles': donnees.liste_controles(engin_id=pk, limite=10)})
+        'engin': donnees.fiche(brut), 'pieces': donnees.pieces(brut), 'controles': donnees.liste_controles(engin_id=pk, limite=10),
+        'manquants': donnees.documents_engin_manquants(pk)})
 
 
 @gestionnaire
@@ -138,3 +151,35 @@ def api_scans(request):
     return JsonResponse({'type': 'FeatureCollection', 'features': traits, 'compteurs': compteurs,
                          'postes': [{'nom': n, 'district': d, 'lat': la, 'lon': lo} for n, d, la, lo in donnees.POSTES],
                          'dernier': max(depuis, donnees.dernier_controle_id())})
+
+
+@gestionnaire
+def agents(request):
+    """Les agents de contrôle : leur activité, et leurs accès (réinitialiser, couper, rétablir)."""
+    if request.method == 'POST':
+        erreur = donnees.agir_sur_agent(request.user, request.POST.get('id') or 0, request.POST.get('action', ''),
+                                        request.POST.get('mot_de_passe', ''))
+        messages.error(request, erreur) if erreur else messages.success(request, 'Fait.')
+        return redirect('agents')
+    return render(request, 'gestionnaire/agents.html', {'agents': donnees.liste_agents()})
+
+
+@gestionnaire
+def nouvel_agent(request):
+    erreurs = {}
+    if request.method == 'POST':
+        p = request.POST
+        champs = {c: p.get(c, '').strip() for c in ('prenom', 'nom', 'telephone', 'matricule', 'service', 'district')}
+        champs['mot_de_passe'] = p.get('mot_de_passe', '')
+        agent, erreurs = donnees.creer_agent(champs, request.user)
+        if agent:
+            messages.success(request, f'Compte créé pour {agent.nom_complet}. Remettez-lui son numéro et ce mot de passe : '
+                                      'il choisira le sien à sa première connexion.')
+            return redirect('agents')
+    return render(request, 'gestionnaire/nouvel_agent.html', {
+        'erreurs': erreurs, 'saisie': request.POST, 'services': donnees.SERVICES, 'districts': donnees.DISTRICTS})
+
+
+@gestionnaire
+def journal(request):
+    return render(request, 'gestionnaire/journal.html', {'lignes': donnees.journal()})

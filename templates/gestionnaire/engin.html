@@ -8,6 +8,22 @@
     <section class="carte"><h2 class="sous-titre border-b border-line px-4 py-3">Documents</h2>{% include 'composants/pieces.html' %}</section>
     <section class="carte"><h2 class="sous-titre border-b border-line px-4 py-3">Contrôles</h2>{% include 'composants/controles.html' %}</section>
   </div>
+  <div class="space-y-6">
+  <section class="carte p-4">
+    <h2 class="sous-titre">Dossier</h2>
+    {% if engin.dossier == 'reconnu' %}
+      <p class="mt-1 text-sm">Engin reconnu, QR émis.</p>
+    {% else %}
+      <p class="mt-1 text-sm">{% if engin.dossier == 'refuse' %}Refusé : {{ engin.motif_refus }}{% else %}En examen.{% endif %}</p>
+      {% if manquants %}<ul class="mt-2 list-disc pl-5 text-sm text-muted">{% for m in manquants %}<li>{{ m }}</li>{% endfor %}</ul>{% endif %}
+      <form method="post" class="mt-3 space-y-3">
+        {% csrf_token %}
+        <button name="dossier" value="reconnaitre" class="btn-principal w-full" {% if manquants %}disabled{% endif %}>Reconnaître l’engin</button>
+        <div><label class="libelle" for="motif-refus">Motif du refus</label><input id="motif-refus" name="motif" class="champ" maxlength="200"></div>
+        <button name="dossier" value="refuser" class="btn-danger w-full">Refuser le dossier</button>
+      </form>
+    {% endif %}
+  </section>
   <section class="carte p-4">
     <h2 class="sous-titre">Suspension</h2>
     <form method="post" class="mt-3 space-y-3">
@@ -21,5 +37,6 @@
       {% endif %}
     </form>
   </section>
+  </div>
 </div>
 {% endblock %}

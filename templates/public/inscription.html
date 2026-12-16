@@ -4,11 +4,7 @@
   <form method="post" novalidate class="carte space-y-4 rounded-2xl p-6 sm:p-8">
     {% csrf_token %}
     <h1 class="titre !mt-0">Créer un compte</h1>
-    <div><label class="libelle" for="role">Je suis</label>
-      <select id="role" name="role" class="champ">
-        <option value="proprietaire">Propriétaire d’un engin</option>
-        <option value="conducteur" {% if saisie.role == 'conducteur' %}selected{% endif %}>Conducteur</option>
-      </select></div>
+    <p class="text-sm text-muted">Ce compte est réservé aux propriétaires d’engins. Les conducteurs reçoivent leur accès de leur propriétaire, et les agents du gestionnaire.</p>
     <div class="grid gap-4 sm:grid-cols-2">
       <div><label class="libelle" for="prenom">Prénom</label><input id="prenom" name="prenom" class="champ" autocomplete="given-name" value="{{ saisie.prenom }}" {% if erreurs.prenom %}aria-invalid="true"{% endif %}>{% include 'composants/erreur.html' with message=erreurs.prenom %}</div>
       <div><label class="libelle" for="nom">Nom</label><input id="nom" name="nom" class="champ" autocomplete="family-name" value="{{ saisie.nom }}" {% if erreurs.nom %}aria-invalid="true"{% endif %}>{% include 'composants/erreur.html' with message=erreurs.nom %}</div>
@@ -17,6 +13,6 @@
     <div><label class="libelle" for="district">District</label><select id="district" name="district" class="champ">{% for d in districts %}<option {% if saisie.district == d %}selected{% endif %}>{{ d }}</option>{% endfor %}</select></div>
     <div><label class="libelle" for="mdp">Mot de passe</label><input id="mdp" name="mot_de_passe" type="password" class="champ" autocomplete="new-password" {% if erreurs.mot_de_passe %}aria-invalid="true"{% endif %}>{% include 'composants/erreur.html' with message=erreurs.mot_de_passe %}</div>
     <button class="btn-principal w-full">Créer mon compte</button>
-    <p class="text-center text-sm text-muted">Démonstration : aucun compte n’est enregistré. <a class="lien" href="{% url 'connexion' %}">J’ai déjà un compte</a></p>
+    <p class="text-center text-sm text-muted"><a class="lien" href="{% url 'connexion' %}">J’ai déjà un compte</a></p>
   </form>
 {% endblock %}

@@ -2,6 +2,17 @@
 {% block titre %}{{ engin.plaque }}{% endblock %}
 {% block contenu %}
 <a href="{% url 'mes_engins' %}" class="mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-fg">{% icone 'arrow-left' %}Mes engins</a>
+{% if engin.dossier != 'reconnu' %}
+<div class="carte mb-6 p-4 {% if engin.dossier == 'refuse' %}border-red-500{% endif %}">
+  {% if engin.dossier == 'refuse' %}
+    <h2 class="sous-titre">Dossier refusé</h2>
+    <p class="mt-1 text-sm">{{ engin.motif_refus }}. Déposez les pièces corrigées : le gestionnaire réexaminera votre dossier.</p>
+  {% else %}
+    <h2 class="sous-titre">Dossier en examen</h2>
+    <p class="mt-1 text-sm">Déposez tous les documents de l’engin. Le gestionnaire les examine, puis reconnaît votre engin : le QR et l’ajout d’un conducteur s’ouvrent à ce moment.</p>
+  {% endif %}
+</div>
+{% endif %}
 <div class="verdict verdict-{{ engin.statut }} mb-6 flex flex-wrap items-start gap-4 rounded-xl p-5">
   {% icone engin.statut|icone_statut 'size-10' %}
   <div class="min-w-0 flex-1">
@@ -25,21 +36,40 @@
     </section>
   </div>
   <div class="space-y-6">
+    {% if engin.code %}
     <section class="carte p-4 text-center">
       <div class="mx-auto w-44 overflow-hidden rounded-md">{% qr url_qr %}</div>
       <p class="mt-3 text-xs text-muted">Scannez pour voir la page publique de cet engin.</p>
       <a href="{% url 'carte_qr' engin.id %}" class="btn-secondaire mt-3 w-full">{% icone 'printer' %}Carte à imprimer</a>
       <a href="{% url 'verification' engin.code %}" class="lien mt-3 inline-block text-sm">Ouvrir la page publique</a>
     </section>
+    {% endif %}
     <section class="carte p-4">
       <h2 class="sous-titre">Conducteur</h2>
       <p class="mt-1 text-sm">{% if engin.conducteur_info %}{{ engin.conducteur_info.prenom }} {{ engin.conducteur_info.nom }}, depuis le {{ engin.affecte_le|date:'d/m/Y' }}{% else %}Personne n’est affecté à cet engin.{% endif %}</p>
+      {% if erreurs_conducteur.general %}<p class="mt-3 text-sm font-medium text-red-600" role="alert">{{ erreurs_conducteur.general }}</p>{% endif %}
+      {% if engin.dossier == 'reconnu' %}
       <form method="post" action="{% url 'changer_conducteur' engin.id %}" class="mt-3 space-y-2">
         {% csrf_token %}
-        <label class="libelle" for="tel">{% if engin.conducteur_info %}Changer de conducteur{% else %}Affecter un conducteur{% endif %}</label>
+        <label class="libelle" for="tel">Affecter un de mes conducteurs</label>
         <input id="tel" name="telephone" type="tel" class="champ" placeholder="Son numéro, ex. 820 000 012" required>
         <button class="btn-secondaire w-full">Affecter</button>
       </form>
+      <form method="post" action="{% url 'ajouter_conducteur' engin.id %}" novalidate class="mt-4 space-y-2 border-t border-line pt-4">
+        {% csrf_token %}
+        <p class="libelle">{% if engin.conducteur_info %}Remplacer par un nouveau conducteur{% else %}Créer le compte du conducteur{% endif %}</p>
+        <div class="grid grid-cols-2 gap-2">
+          <div><input name="prenom" class="champ" placeholder="Prénom" value="{{ saisie_conducteur.prenom }}" autocomplete="off">{% include 'composants/erreur.html' with message=erreurs_conducteur.prenom %}</div>
+          <div><input name="nom" class="champ" placeholder="Nom" value="{{ saisie_conducteur.nom }}" autocomplete="off">{% include 'composants/erreur.html' with message=erreurs_conducteur.nom %}</div>
+        </div>
+        <div><input name="telephone" type="tel" class="champ" placeholder="Son téléphone, ex. 820 000 012" value="{{ saisie_conducteur.telephone }}" autocomplete="off">{% include 'composants/erreur.html' with message=erreurs_conducteur.telephone %}</div>
+        <div><input name="mot_de_passe" type="text" class="champ" placeholder="Mot de passe provisoire" autocomplete="off">{% include 'composants/erreur.html' with message=erreurs_conducteur.mot_de_passe %}</div>
+        <p class="text-xs text-muted">Donnez-lui ce numéro et ce mot de passe. Il choisira le sien à sa première connexion.</p>
+        <button class="btn-principal w-full">Créer et affecter</button>
+      </form>
+      {% else %}
+      <p class="mt-3 text-sm text-muted">Vous pourrez ajouter un conducteur dès que le gestionnaire aura reconnu votre engin.</p>
+      {% endif %}
     </section>
     <section class="carte p-4">
       <h2 class="sous-titre">Fiche</h2>

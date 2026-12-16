@@ -10,7 +10,7 @@ from django.utils import timezone
 from certification import emission, signature
 from comptes.models import JournalAudit, Utilisateur
 from controles.models import Controle
-from documents.models import Document
+from documents.models import Document, TypeDocument
 from engins.models import Engin
 from notifications.models import Rappel
 from notifications.rappels import envoyer_rappels
@@ -27,6 +27,10 @@ class Base(TestCase):
     @classmethod
     def setUpTestData(cls):
         call_command('charger_demo', stdout=StringIO())
+
+    def setUp(self):
+        from django.core.cache import cache
+        cache.clear()   # les essais de connexion ratés sont comptés dans le cache : on repart de zéro à chaque test
 
     def entrer(self, role):
         self.client.logout()
@@ -49,11 +53,18 @@ class Authentification(Base):
         r = self.client.post(reverse('connexion'), {'telephone': DEMO['agent'], 'mot_de_passe': MDP, 'next': 'https://evil.example/'})
         self.assertRedirects(r, reverse('scanner'))
 
-    def test_inscription_cree_un_compte_et_connecte(self):
-        r = self.client.post(reverse('inscription'), {'prenom': 'Aimé', 'nom': 'Zola', 'telephone': '899 111 222',
-                                                      'mot_de_passe': 'Un-mot-de-passe-solide-9', 'role': 'conducteur', 'district': 'Funa'})
-        self.assertRedirects(r, reverse('mon_statut'))
-        self.assertTrue(Utilisateur.objects.filter(telephone='+243899111222', role='conducteur').exists())
+    def test_inscription_cree_un_proprietaire_et_ignore_tout_autre_role(self):
+        # Même si quelqu'un envoie role=conducteur ou gestionnaire, seul un propriétaire peut naître d'une inscription.
+        for role, tel in (('conducteur', '899 111 222'), ('gestionnaire', '899 111 223')):
+            r = self.client.post(reverse('inscription'), {'prenom': 'Aimé', 'nom': 'Zola', 'telephone': tel,
+                                                          'mot_de_passe': 'Un-mot-de-passe-solide-9', 'role': role, 'district': 'Funa'})
+            self.assertRedirects(r, reverse('mes_engins'))
+            self.client.logout()
+        self.assertEqual(set(Utilisateur.objects.filter(telephone__in=['+243899111222', '+243899111223']).values_list('role', flat=True)),
+                         {'proprietaire'})
+
+    def test_la_page_d_inscription_ne_propose_plus_conducteur(self):
+        self.assertNotContains(self.client.get(reverse('inscription')), 'value="conducteur"')
 
     def test_inscription_refuse_numero_pris_et_mot_de_passe_faible(self):
         r = self.client.post(reverse('inscription'), {'prenom': 'A', 'nom': 'B', 'telephone': '810000001', 'mot_de_passe': 'abc', 'role': 'proprietaire'})
@@ -317,3 +328,166 @@ class Pwa(TestCase):
         accueil = self.client.get('/').content.decode()
         self.assertIn('rel="manifest"', accueil)
         self.assertIn('apple-touch-icon', accueil)
+
+
+
+class Parcours(Base):
+    """Le propriétaire dépose, le gestionnaire reconnaît, puis seulement le propriétaire crée son conducteur."""
+    MDP_PROVISOIRE = 'Provisoire-Wewa-77'
+
+    def _nouvel_engin(self):
+        self.entrer('proprietaire')
+        self.client.post(reverse('ajouter_engin'), {'type': 'moto', 'plaque': '9999 ZZ/01', 'chassis': 'LWBNEUF00001KIN',
+                                                    'marque': 'Honda', 'couleur': 'Bleue', 'district': 'Funa'})
+        return Engin.objects.get(plaque='9999 ZZ/01')
+
+    def _documents_valides(self, engin):
+        from interface import donnees
+        gest = Utilisateur.objects.get(telephone=DEMO['gestionnaire'])
+        jour = timezone.localdate()
+        for t in TypeDocument.objects.filter(actif=True, obligatoire=True, porte_sur='engin'):
+            d = donnees.deposer(t.code, engin.id, 'N-1', jour - timedelta(days=5), jour + timedelta(days=300))
+            donnees.decider(d['id'], True, acteur=gest)
+
+    def test_un_nouvel_engin_n_a_ni_qr_ni_conducteur_possible(self):
+        engin = self._nouvel_engin()
+        self.assertEqual(engin.dossier, 'en_attente')
+        self.assertFalse(hasattr(engin, 'certificat'))
+        r = self.client.post(reverse('ajouter_conducteur', args=[engin.id]), {
+            'prenom': 'Paul', 'nom': 'Ilunga', 'telephone': '899 300 400', 'mot_de_passe': self.MDP_PROVISOIRE})
+        self.assertContains(r, 'reconnu par le gestionnaire')
+        self.assertFalse(Utilisateur.objects.filter(telephone='+243899300400').exists())
+        self.assertRedirects(self.client.get(reverse('carte_qr', args=[engin.id])), reverse('engin', args=[engin.id]))
+
+    def test_le_gestionnaire_ne_reconnait_pas_sans_documents(self):
+        engin = self._nouvel_engin()
+        self.entrer('gestionnaire')
+        self.client.post(reverse('engin_supervision', args=[engin.id]), {'dossier': 'reconnaitre'})
+        engin.refresh_from_db()
+        self.assertEqual(engin.dossier, 'en_attente')
+
+    def test_reconnaissance_emet_le_qr_et_ouvre_l_ajout_du_conducteur(self):
+        engin = self._nouvel_engin()
+        self._documents_valides(engin)
+        self.entrer('gestionnaire')
+        self.client.post(reverse('engin_supervision', args=[engin.id]), {'dossier': 'reconnaitre'})
+        engin.refresh_from_db()
+        self.assertEqual(engin.dossier, 'reconnu')
+        self.assertTrue(hasattr(engin, 'certificat'))
+        self.assertTrue(JournalAudit.objects.filter(action='engin_reconnu').exists())
+        # Le propriétaire crée alors le compte de son conducteur.
+        self.entrer('proprietaire')
+        r = self.client.post(reverse('ajouter_conducteur', args=[engin.id]), {
+            'prenom': 'Paul', 'nom': 'Ilunga', 'telephone': '899 300 400', 'mot_de_passe': self.MDP_PROVISOIRE})
+        self.assertRedirects(r, reverse('engin', args=[engin.id]))
+        paul = Utilisateur.objects.get(telephone='+243899300400')
+        self.assertEqual((paul.role, paul.cree_par.telephone, paul.doit_changer_mot_de_passe),
+                         ('conducteur', DEMO['proprietaire'], True))
+        self.assertTrue(engin.affectations.filter(conducteur=paul, date_fin__isnull=True).exists())
+
+    def test_le_conducteur_choisit_son_mot_de_passe_avant_de_travailler(self):
+        engin = self._nouvel_engin()
+        self._documents_valides(engin)
+        self.entrer('gestionnaire')
+        self.client.post(reverse('engin_supervision', args=[engin.id]), {'dossier': 'reconnaitre'})
+        self.entrer('proprietaire')
+        self.client.post(reverse('ajouter_conducteur', args=[engin.id]), {
+            'prenom': 'Paul', 'nom': 'Ilunga', 'telephone': '899 300 400', 'mot_de_passe': self.MDP_PROVISOIRE})
+        self.client.logout()
+        r = self.client.post(reverse('connexion'), {'telephone': '899300400', 'mot_de_passe': self.MDP_PROVISOIRE})
+        self.assertRedirects(r, reverse('mon_statut'), fetch_redirect_response=False)
+        # Tant qu'il n'a pas choisi, tout l'envoie vers la page du mot de passe.
+        self.assertRedirects(self.client.get(reverse('mon_statut')), reverse('changer_mot_de_passe'))
+        r = self.client.post(reverse('changer_mot_de_passe'), {'nouveau': 'Mon-vrai-mot-de-passe-42', 'confirmation': 'autre'})
+        self.assertContains(r, 'pas identiques')
+        r = self.client.post(reverse('changer_mot_de_passe'), {'nouveau': 'Mon-vrai-mot-de-passe-42', 'confirmation': 'Mon-vrai-mot-de-passe-42'})
+        self.assertRedirects(r, reverse('mon_statut'))
+        self.assertEqual(self.client.get(reverse('mon_statut')).status_code, 200)
+
+    def test_dossier_refuse_puis_nouvelle_piece_repasse_en_examen(self):
+        from interface import donnees
+        engin = self._nouvel_engin()
+        self.entrer('gestionnaire')
+        self.client.post(reverse('engin_supervision', args=[engin.id]), {'dossier': 'refuser', 'motif': 'Photos illisibles'})
+        engin.refresh_from_db()
+        self.assertEqual((engin.dossier, engin.motif_refus), ('refuse', 'Photos illisibles'))
+        t = TypeDocument.objects.filter(porte_sur='engin', obligatoire=True).first()
+        donnees.deposer(t.code, engin.id, 'N-2', timezone.localdate() - timedelta(days=1), timezone.localdate() + timedelta(days=90))
+        engin.refresh_from_db()
+        self.assertEqual(engin.dossier, 'en_attente')
+
+    def test_un_proprietaire_ne_peut_pas_prendre_le_conducteur_d_un_autre(self):
+        engin = self._nouvel_engin()
+        self._documents_valides(engin)
+        self.entrer('gestionnaire')
+        self.client.post(reverse('engin_supervision', args=[engin.id]), {'dossier': 'reconnaitre'})
+        self.entrer('proprietaire')
+        # 820 000 014 est le conducteur d'un autre propriétaire de la démonstration.
+        r = self.client.post(reverse('changer_conducteur', args=[engin.id]), {'telephone': '820000014'}, follow=True)
+        self.assertContains(r, 'Aucun de vos conducteurs')
+        self.assertFalse(engin.affectations.exists())
+
+
+class Agents(Base):
+    def _creer(self, **surcharge):
+        champs = {'prenom': 'Joël', 'nom': 'Kasa', 'telephone': '830 000 777', 'matricule': 'PCR-0777', 'service': 'pcr',
+                  'district': 'Funa', 'mot_de_passe': 'Agent-Provisoire-55'}
+        champs.update(surcharge)
+        self.entrer('gestionnaire')
+        return self.client.post(reverse('nouvel_agent'), champs)
+
+    def test_seul_le_gestionnaire_cree_un_agent(self):
+        r = self._creer()
+        self.assertRedirects(r, reverse('agents'))
+        agent = Utilisateur.objects.get(telephone='+243830000777')
+        self.assertEqual((agent.role, agent.profil_agent.matricule, agent.doit_changer_mot_de_passe), ('agent', 'PCR-0777', True))
+        for role in ('proprietaire', 'conducteur', 'agent'):
+            self.entrer(role)
+            self.assertEqual(self.client.get(reverse('agents')).status_code, 302)
+            self.assertEqual(self.client.post(reverse('nouvel_agent'), {'prenom': 'X'}).status_code, 302)
+        self.assertEqual(Utilisateur.objects.filter(role='agent').count(), 2)
+
+    def test_matricule_et_numero_doivent_etre_uniques(self):
+        self._creer()
+        r = self._creer(telephone='830 000 778')
+        self.assertContains(r, 'matricule existe déjà')
+        r = self._creer(matricule='PCR-0778')
+        self.assertContains(r, 'déjà un compte')
+
+    def test_agent_coupe_ne_peut_plus_se_connecter(self):
+        self._creer()
+        agent = Utilisateur.objects.get(telephone='+243830000777')
+        self.entrer('gestionnaire')
+        self.client.post(reverse('agents'), {'id': agent.id, 'action': 'desactiver'})
+        self.client.logout()
+        r = self.client.post(reverse('connexion'), {'telephone': '830000777', 'mot_de_passe': 'Agent-Provisoire-55'})
+        self.assertContains(r, 'incorrect')
+        self.entrer('gestionnaire')
+        self.client.post(reverse('agents'), {'id': agent.id, 'action': 'activer'})
+        self.client.logout()
+        r = self.client.post(reverse('connexion'), {'telephone': '830000777', 'mot_de_passe': 'Agent-Provisoire-55'})
+        self.assertRedirects(r, reverse('scanner'), fetch_redirect_response=False)
+
+    def test_le_journal_est_reserve_au_gestionnaire(self):
+        self._creer()
+        self.assertContains(self.client.get(reverse('journal')), 'Agent créé')
+        self.entrer('proprietaire')
+        self.assertEqual(self.client.get(reverse('journal')).status_code, 302)
+
+    def test_le_proprietaire_gere_seulement_ses_conducteurs(self):
+        self.entrer('proprietaire')
+        mien = Utilisateur.objects.get(telephone='+243820000011')      # conducteur du propriétaire 001
+        autre = Utilisateur.objects.get(telephone='+243820000013')     # conducteur du propriétaire 002
+        self.client.post(reverse('conducteurs'), {'id': mien.id, 'action': 'reinitialiser', 'mot_de_passe': 'Nouveau-Provisoire-31'})
+        self.client.post(reverse('conducteurs'), {'id': autre.id, 'action': 'desactiver'})
+        mien.refresh_from_db(); autre.refresh_from_db()
+        self.assertTrue(mien.check_password('Nouveau-Provisoire-31') and mien.doit_changer_mot_de_passe)
+        self.assertTrue(autre.is_active)
+
+
+class Verrouillage(Base):
+    def test_cinq_mots_de_passe_faux_bloquent_le_numero(self):
+        for _ in range(5):
+            self.client.post(reverse('connexion'), {'telephone': DEMO['agent'], 'mot_de_passe': 'faux'})
+        r = self.client.post(reverse('connexion'), {'telephone': DEMO['agent'], 'mot_de_passe': MDP})
+        self.assertContains(r, 'Trop d’essais')

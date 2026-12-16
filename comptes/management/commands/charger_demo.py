@@ -68,8 +68,9 @@ class Command(BaseCommand):
         for i, (plaque, type_, marque, couleur, district, p, c, cas) in enumerate(ENGINS):
             e = Engin.objects.create(type=type_, plaque=plaque, numero_chassis=f'LWB{type_[:2].upper()}{9000 + i:05d}KIN',
                                      marque=marque, couleur=couleur, district=district, proprietaire=proprios[p],
-                                     est_vole=cas == 'vole')
+                                     est_vole=cas == 'vole', dossier='reconnu', reconnu_le=timezone.now())
             if c is not None:
+                Utilisateur.objects.filter(id=conducteurs[c].id).update(cree_par=proprios[p])
                 Affectation.objects.create(engin=e, conducteur=conducteurs[c], date_debut=jour - timedelta(days=200))
             emission.emettre(e)
             engins.append((e, c, cas))

@@ -1,0 +1,13 @@
+{% extends 'public/base_acces.html' %}
+{% block titre %}Mon mot de passe{% endblock %}
+{% block formulaire %}
+  <form method="post" novalidate class="carte space-y-4 rounded-2xl p-6 sm:p-8">
+    {% csrf_token %}
+    <h1 class="titre !mt-0">Choisissez votre mot de passe</h1>
+    <p class="text-sm text-muted">{% if obligatoire %}Votre accès a été créé par quelqu’un d’autre : choisissez un mot de passe que vous seul connaissez avant de continuer.{% else %}Choisissez un nouveau mot de passe.{% endif %}</p>
+    <div><label class="libelle" for="nouveau">Nouveau mot de passe</label><input id="nouveau" name="nouveau" type="password" class="champ" autocomplete="new-password" {% if erreurs.nouveau %}aria-invalid="true"{% endif %}>{% include 'composants/erreur.html' with message=erreurs.nouveau %}</div>
+    <div><label class="libelle" for="confirmation">Répétez-le</label><input id="confirmation" name="confirmation" type="password" class="champ" autocomplete="new-password" {% if erreurs.confirmation %}aria-invalid="true"{% endif %}>{% include 'composants/erreur.html' with message=erreurs.confirmation %}</div>
+    <button class="btn-principal w-full">Enregistrer</button>
+  </form>
+  <form method="post" action="{% url 'deconnexion' %}" class="mt-4 text-center">{% csrf_token %}<button class="lien text-sm">Se déconnecter</button></form>
+{% endblock %}

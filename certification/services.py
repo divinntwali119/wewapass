@@ -37,6 +37,11 @@ def etat_document(type_doc, documents, aujourd_hui: date):
 def calculer_statut(engin, conducteur, docs_engin, docs_conducteur, types, aujourd_hui: date):
     """Renvoie (statut, motifs). Les motifs bloquants viennent en premier."""
     rouges, oranges = [], []
+    dossier = engin.get('dossier', 'reconnu')
+    if dossier == 'en_attente':
+        rouges.append('Engin pas encore reconnu : dossier en examen')
+    elif dossier == 'refuse':
+        rouges.append(f'Dossier refusé : {engin.get("motif_refus") or "voir le gestionnaire"}')
     if engin['vole']:
         rouges.append('Engin déclaré volé')
     if engin['suspendu']:

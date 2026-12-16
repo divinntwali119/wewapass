@@ -18,6 +18,12 @@ class Engin(models.Model):
     est_vole = models.BooleanField('déclaré volé', default=False)
     suspendu = models.BooleanField(default=False)
     motif_suspension = models.CharField(max_length=200, blank=True)
+    # Le propriétaire dépose les documents, le gestionnaire les examine puis reconnaît l'engin : seul un engin reconnu a un QR.
+    DOSSIERS = [('en_attente', 'Dossier en examen'), ('reconnu', 'Reconnu'), ('refuse', 'Dossier refusé')]
+    dossier = models.CharField(max_length=10, choices=DOSSIERS, default='en_attente')
+    reconnu_le = models.DateTimeField(null=True, blank=True)
+    reconnu_par = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name='+')
+    motif_refus = models.CharField(max_length=200, blank=True)
     date_creation = models.DateTimeField(default=timezone.now)
 
     class Meta:

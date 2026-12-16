@@ -1,0 +1,15 @@
+{% extends 'coquille.html' %}
+{% block titre %}Journal{% endblock %}
+{% block contenu %}
+<h1 class="titre !mt-0">Journal</h1>
+<p class="mb-6 mt-1 max-w-2xl text-sm text-muted">Les 200 dernières actions sensibles : qui a créé un compte, reconnu un engin, validé un document, ouvert la carte.</p>
+<div class="carte overflow-x-auto">
+  <table class="table">
+    <thead><tr><th scope="col">Quand</th><th scope="col">Qui</th><th scope="col">Action</th><th scope="col">Sur</th></tr></thead>
+    <tbody>
+      {% for l in lignes %}<tr><td class="whitespace-nowrap">{{ l.quand|date:'d/m/Y H:i' }}</td><td class="whitespace-nowrap">{{ l.acteur }}{% if l.role %} <span class="text-xs text-muted">({{ l.role }})</span>{% endif %}</td><td>{{ l.action }}{% if l.details.motif %} <span class="text-muted">: {{ l.details.motif }}</span>{% endif %}</td><td class="text-muted">{{ l.objet }}</td></tr>
+      {% empty %}<tr><td colspan="4" class="text-center text-muted">Aucune action enregistrée.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

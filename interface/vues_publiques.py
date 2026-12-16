@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
+from django.core.cache import cache
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.http import Http404
@@ -8,7 +9,7 @@ from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from comptes.models import DISTRICTS, Utilisateur, normaliser_telephone
+from comptes.models import DISTRICTS, Utilisateur, journaliser, normaliser_telephone
 from comptes.permissions import ACCUEIL
 
 from . import donnees
@@ -66,6 +67,9 @@ def _destination(request, role):
     return redirect(ACCUEIL[role])
 
 
+ESSAIS_MAX, BLOCAGE_SECONDES = 5, 600  # 5 mots de passe faux : le numéro est bloqué 10 minutes
+
+
 def connexion(request):
     if request.user.is_authenticated and request.method != 'POST':
         return redirect(ACCUEIL[request.user.role])
@@ -79,11 +83,17 @@ def connexion(request):
         if not mdp:
             erreurs['mot_de_passe'] = 'Champ obligatoire.'
         if not erreurs:
-            utilisateur = authenticate(request, username=normaliser_telephone(telephone), password=mdp)
-            if utilisateur:
-                login(request, utilisateur)
-                return _destination(request, utilisateur.role)
-            erreurs['mot_de_passe'] = 'Téléphone ou mot de passe incorrect.'
+            cle = f'echecs:{normaliser_telephone(telephone)}'
+            if cache.get(cle, 0) >= ESSAIS_MAX:
+                erreurs['mot_de_passe'] = f'Trop d’essais. Réessayez dans {BLOCAGE_SECONDES // 60} minutes.'
+            else:
+                utilisateur = authenticate(request, username=normaliser_telephone(telephone), password=mdp)
+                if utilisateur:
+                    cache.delete(cle)
+                    login(request, utilisateur)
+                    return _destination(request, utilisateur.role)
+                cache.set(cle, cache.get(cle, 0) + 1, BLOCAGE_SECONDES)
+                erreurs['mot_de_passe'] = 'Téléphone ou mot de passe incorrect.'
     return render(request, 'public/connexion.html', {'erreurs': erreurs, 'saisie': request.POST,
                                                      'suivant': request.GET.get('next', '')})
 
@@ -94,7 +104,7 @@ def inscription(request):
         p = request.POST
         prenom, nom, mdp = p.get('prenom', '').strip(), p.get('nom', '').strip(), p.get('mot_de_passe', '')
         telephone = normaliser_telephone(p.get('telephone', ''))
-        role, district = p.get('role'), p.get('district')
+        district = p.get('district')
         erreurs = {c: 'Champ obligatoire.' for c, v in (('prenom', prenom), ('nom', nom), ('mot_de_passe', mdp)) if not v}
         if not p.get('telephone', '').strip():
             erreurs['telephone'] = 'Champ obligatoire.'
@@ -102,8 +112,6 @@ def inscription(request):
             erreurs['telephone'] = 'Entrez au moins 9 chiffres, par exemple 820 000 011.'
         elif donnees.telephone_deja_pris(telephone):
             erreurs['telephone'] = 'Ce numéro a déjà un compte. Connectez-vous.'
-        if role not in ('proprietaire', 'conducteur'):
-            role = 'proprietaire'
         if district not in DISTRICTS:
             district = ''
         if mdp and 'mot_de_passe' not in erreurs:
@@ -112,10 +120,11 @@ def inscription(request):
             except ValidationError as e:
                 erreurs['mot_de_passe'] = ' '.join(e.messages)
         if not erreurs:
-            utilisateur = Utilisateur.objects.create_user(telephone, mdp, prenom=prenom, nom=nom, role=role, district=district)
+            utilisateur = Utilisateur.objects.create_user(telephone, mdp, prenom=prenom, nom=nom, role='proprietaire', district=district)
             login(request, utilisateur)
             messages.success(request, 'Compte créé. Bienvenue sur Wewa Pass.')
-            return redirect(ACCUEIL[role])
+            journaliser(utilisateur, 'inscription_proprietaire', utilisateur)
+            return redirect(ACCUEIL['proprietaire'])
     return render(request, 'public/inscription.html', {'erreurs': erreurs, 'saisie': request.POST, 'districts': DISTRICTS})
 
 
@@ -176,3 +185,30 @@ def service_worker(request):
 
 def hors_ligne(request):
     return render(request, 'pwa/hors_ligne.html')
+
+
+def changer_mot_de_passe(request):
+    """Premier mot de passe personnel d'un compte créé par un propriétaire ou par le gestionnaire."""
+    if not request.user.is_authenticated:
+        return redirect('connexion')
+    erreurs = {}
+    if request.method == 'POST':
+        nouveau, confirmation = request.POST.get('nouveau', ''), request.POST.get('confirmation', '')
+        if not nouveau:
+            erreurs['nouveau'] = 'Champ obligatoire.'
+        elif nouveau != confirmation:
+            erreurs['confirmation'] = 'Les deux mots de passe ne sont pas identiques.'
+        else:
+            try:
+                validate_password(nouveau, request.user)
+            except ValidationError as e:
+                erreurs['nouveau'] = ' '.join(e.messages)
+        if not erreurs:
+            request.user.set_password(nouveau)
+            request.user.doit_changer_mot_de_passe = False
+            request.user.save()
+            update_session_auth_hash(request, request.user)
+            journaliser(request.user, 'mot_de_passe_change', request.user)
+            messages.success(request, 'Mot de passe enregistré. Vous pouvez travailler.')
+            return redirect(ACCUEIL[request.user.role])
+    return render(request, 'public/mot_de_passe.html', {'erreurs': erreurs, 'obligatoire': request.user.doit_changer_mot_de_passe})

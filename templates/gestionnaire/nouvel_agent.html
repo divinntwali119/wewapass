@@ -1,0 +1,21 @@
+{% extends 'coquille.html' %}
+{% block titre %}Nouvel agent{% endblock %}
+{% block contenu %}
+<a href="{% url 'agents' %}" class="mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-fg">{% icone 'arrow-left' %}Agents de contrôle</a>
+<h1 class="titre !mt-0 mb-6">Nouvel agent</h1>
+<form method="post" novalidate class="carte max-w-xl space-y-4 p-6">
+  {% csrf_token %}
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div><label class="libelle" for="prenom">Prénom</label><input id="prenom" name="prenom" class="champ" value="{{ saisie.prenom }}">{% include 'composants/erreur.html' with message=erreurs.prenom %}</div>
+    <div><label class="libelle" for="nom">Nom</label><input id="nom" name="nom" class="champ" value="{{ saisie.nom }}">{% include 'composants/erreur.html' with message=erreurs.nom %}</div>
+  </div>
+  <div><label class="libelle" for="telephone">Téléphone</label><input id="telephone" name="telephone" type="tel" class="champ" placeholder="+243 830 000 002" value="{{ saisie.telephone }}">{% include 'composants/erreur.html' with message=erreurs.telephone %}</div>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div><label class="libelle" for="matricule">Matricule</label><input id="matricule" name="matricule" class="champ" value="{{ saisie.matricule }}">{% include 'composants/erreur.html' with message=erreurs.matricule %}</div>
+    <div><label class="libelle" for="service">Service</label><select id="service" name="service" class="champ">{% for code, nom in services %}<option value="{{ code }}" {% if saisie.service == code %}selected{% endif %}>{{ nom }}</option>{% endfor %}</select>{% include 'composants/erreur.html' with message=erreurs.service %}</div>
+  </div>
+  <div><label class="libelle" for="district">District</label><select id="district" name="district" class="champ">{% for d in districts %}<option {% if saisie.district == d %}selected{% endif %}>{{ d }}</option>{% endfor %}</select>{% include 'composants/erreur.html' with message=erreurs.district %}</div>
+  <div><label class="libelle" for="mdp">Mot de passe provisoire</label><input id="mdp" name="mot_de_passe" type="text" class="champ" autocomplete="off">{% include 'composants/erreur.html' with message=erreurs.mot_de_passe %}<p class="mt-1 text-xs text-muted">L’agent choisira son propre mot de passe à sa première connexion.</p></div>
+  <button class="btn-principal">Créer l’agent</button>
+</form>
+{% endblock %}

@@ -5,7 +5,8 @@ from django.utils.functional import SimpleLazyObject
 
 ESPACES = {
     'proprietaire': ('Propriétaire', [
-        ('mes_engins', 'Mes engins', 'bike'), ('ajouter_engin', 'Ajouter un engin', 'plus')]),
+        ('mes_engins', 'Mes engins', 'bike'), ('ajouter_engin', 'Ajouter un engin', 'plus'),
+        ('conducteurs', 'Mes conducteurs', 'users')]),
     'conducteur': ('Conducteur', [
         ('mon_statut', 'Mon statut', 'shield-check'), ('mes_controles', 'Mes contrôles', 'history'),
         ('deposer_permis', 'Mon permis', 'file-up'), ('signaler', 'Signaler un abus', 'flag')]),
@@ -14,7 +15,8 @@ ESPACES = {
     'supervision': ('Gestionnaire', [
         ('tableau', 'Tableau de bord', 'layout-dashboard'), ('carte', 'Carte des scans', 'map'),
         ('file_validation', 'Documents à valider', 'file-check'), ('engins', 'Engins', 'bike'),
-        ('signalements', 'Signalements', 'flag')]),
+        ('agents', 'Agents de contrôle', 'users'), ('signalements', 'Signalements', 'flag'),
+        ('journal', 'Journal', 'clipboard-list')]),
 }
 ROLE_ESPACE = {'proprietaire': 'proprietaire', 'conducteur': 'conducteur', 'agent': 'agent', 'gestionnaire': 'supervision'}
 

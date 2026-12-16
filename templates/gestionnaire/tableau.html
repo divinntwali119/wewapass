@@ -8,6 +8,9 @@
 {% for c in alertes %}
   <a href="{% url 'engin_supervision' c.engin %}" class="statut-rouge mb-3 flex items-center gap-3 rounded-md border border-rouge/40 px-4 py-3 text-sm font-semibold">{% icone 'triangle-alert' %}Moto volée scannée : {{ c.plaque }} à {{ c.quand|date:'H:i' }}, district {{ c.district }}.</a>
 {% endfor %}
+{% if a_reconnaitre %}
+  <a href="{% url 'engins' %}?dossier=en_attente" class="carte mb-3 flex items-center gap-3 px-4 py-3 text-sm font-semibold hover:bg-subtle">{% icone 'file-check' %}{{ a_reconnaitre }} engin{{ a_reconnaitre|pluralize }} à examiner : le propriétaire attend votre décision.</a>
+{% endif %}
 <div class="grid grid-cols-2 gap-3 lg:grid-cols-5">
   <a href="{% url 'engins' %}" class="carte p-4 hover:bg-subtle"><p class="text-xs text-muted">Engins enregistrés</p><p class="mt-1 text-3xl font-semibold tabular-nums">{{ total }}</p></a>
   {% for l in par_statut %}

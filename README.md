@@ -14,6 +14,18 @@ Puis ouvrir l’adresse affichée (http://127.0.0.1:8000, ou 8001 si le port est
 | `/agent/` | scan (caméra, code, ou boutons de démonstration) |
 | `/supervision/` | tableau de bord, validation, engins, carte en direct |
 
+## Qui crée quoi
+| Compte | Création |
+|---|---|
+| Propriétaire | Il s'inscrit lui-même (seule inscription publique) |
+| Conducteur | Son propriétaire, depuis la fiche d'un engin **reconnu** : téléphone + mot de passe provisoire |
+| Agent de contrôle | Le gestionnaire seul (`/supervision/agents/`) |
+| Gestionnaire | Pas d'inscription : `ADMIN_TELEPHONE` et `ADMIN_MOT_DE_PASSE` au démarrage, ou `manage.py createsuperuser` |
+
+Un compte créé par quelqu'un d'autre doit choisir son propre mot de passe à sa première connexion. Après 5 mots de passe faux, le numéro est bloqué 10 minutes.
+
+**Parcours d'un engin :** le propriétaire ajoute l'engin et dépose ses documents → le gestionnaire les valide puis **reconnaît** l'engin (le QR n'est émis qu'à ce moment) → le propriétaire crée alors son conducteur. Le gestionnaire voit tout : engins, agents et leur activité, signalements, carte des scans, journal d'audit (`/supervision/journal/`).
+
 ## Comptes de démonstration
 Au premier lancement, `lancer.sh` crée la base (`db.sqlite3`) et charge des données fictives (3 propriétaires, 10 engins).
 Mot de passe de tous les comptes : `demo-wewa-2026`.

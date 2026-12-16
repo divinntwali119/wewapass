@@ -5,13 +5,16 @@ Les vues ne passent que par les fonctions publiques d'ici : c'est la couture ent
 import random
 from datetime import timedelta
 
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
+from django.db.models import Count, Q
 from django.utils import timezone
 
 from certification import emission
 from certification.services import TypeDocument as Regle
 from certification.services import calculer_statut, etat_document
-from comptes.models import DISTRICTS, Utilisateur, journaliser, normaliser_telephone, telephone_lisible
+from comptes.models import DISTRICTS, ProfilAgent, Utilisateur, journaliser, normaliser_telephone, telephone_lisible
 from controles.lieux import POSTES, poste_proche
 from controles.models import Controle, Signalement
 from documents.models import Document, TypeDocument
@@ -57,7 +60,7 @@ def _engin(e, affectation=None):
     return {
         'id': e.id, 'plaque': e.plaque, 'type': e.type, 'marque': e.marque, 'couleur': e.couleur, 'district': e.district,
         'chassis': e.numero_chassis, 'proprietaire': e.proprietaire_id, 'vole': e.est_vole, 'suspendu': e.suspendu,
-        'motif_suspension': e.motif_suspension,
+        'motif_suspension': e.motif_suspension, 'dossier': e.dossier, 'motif_refus': e.motif_refus,
         'conducteur': affectation.conducteur_id if affectation else None,
         'affecte_le': affectation.date_debut if affectation else None,
         'code': getattr(getattr(e, 'certificat', None), 'jeton', ''),
@@ -240,17 +243,20 @@ def ajouter_engin(donnees, proprietaire, acteur=None):
     e = Engin.objects.create(type=donnees['type'], plaque=donnees['plaque'], numero_chassis=donnees['chassis'],
                              marque=donnees['marque'], couleur=donnees['couleur'], district=donnees['district'],
                              proprietaire_id=proprietaire)
-    emission.emettre(e, acteur)
+    journaliser(acteur, 'creation_engin', e)
     return engin_brut(e.id)
 
 
 def affecter(engin_id, telephone, acteur=None):
     """Renvoie (conducteur, erreur). Un propriétaire ne retire pas le conducteur d’un autre."""
-    normalise = normaliser_telephone(telephone)
-    cond = Utilisateur.objects.filter(telephone=normalise, role='conducteur').first() if normalise else None
-    if not cond:
-        return None, 'Aucun conducteur inscrit avec ce numéro. Il doit d’abord créer son compte.'
     engin = Engin.objects.get(id=engin_id)
+    if engin.dossier != 'reconnu':
+        return None, 'L’engin doit d’abord être reconnu par le gestionnaire.'
+    normalise = normaliser_telephone(telephone)
+    cond = (Utilisateur.objects.filter(telephone=normalise, role='conducteur', cree_par_id=engin.proprietaire_id,
+                                       is_active=True).first() if normalise else None)
+    if not cond:
+        return None, 'Aucun de vos conducteurs n’a ce numéro. Créez son compte ci-dessous.'
     autres = _en_cours(Affectation.objects.filter(conducteur=cond)).exclude(engin=engin).select_related('engin')
     if any(a.engin.proprietaire_id != engin.proprietaire_id for a in autres):
         return None, 'Ce conducteur est déjà affecté à l’engin d’un autre propriétaire.'
@@ -275,6 +281,9 @@ def deposer(type_code, engin_id, numero, emission_, expiration, conducteur_id=No
                                 conducteur_id=None if sur_engin else conducteur_id, numero=numero,
                                 date_emission=emission_, date_expiration=expiration, fichier=fichier or '')
     journaliser(acteur, 'depot_document', d, type=t.code)
+    if sur_engin:
+        # Un dossier refusé repasse en examen dès que le propriétaire dépose une nouvelle pièce.
+        Engin.objects.filter(id=engin_id, dossier='refuse').update(dossier='en_attente', motif_refus='')
     return _doc(d)
 
 
@@ -388,3 +397,211 @@ def controles_filtres(params, limite=5000):
 
 def personne_par_id(user_id):
     return personne(Utilisateur.objects.filter(id=user_id).first()) if user_id else None
+
+
+# --- Reconnaissance d'un engin par le gestionnaire ---------------------------
+
+def documents_engin_manquants(engin_id):
+    """Les motifs qui empêchent de reconnaître l'engin : un document de l'engin manquant, non validé ou expiré."""
+    docs = [_doc(d) for d in Document.objects.filter(engin_id=engin_id).select_related('type').order_by('id')]
+    manquants = []
+    for t in types():
+        if t.porte_sur != 'engin':
+            continue
+        niveau, message = etat_document(t, docs, aujourd_hui())
+        if niveau == 'rouge':
+            manquants.append(message)
+    return manquants
+
+
+def reconnaitre(engin_id, acteur):
+    """Reconnaît l'engin et émet son QR. Renvoie (ok, erreur)."""
+    manquants = documents_engin_manquants(engin_id)
+    if manquants:
+        return False, 'Documents à régler avant : ' + ' ; '.join(manquants) + '.'
+    with transaction.atomic():
+        e = Engin.objects.select_for_update().get(id=engin_id)
+        e.dossier, e.motif_refus, e.reconnu_le, e.reconnu_par = 'reconnu', '', timezone.now(), acteur
+        e.save()
+        emission.emettre(e, acteur)
+        journaliser(acteur, 'engin_reconnu', e)
+    return True, ''
+
+
+def refuser(engin_id, motif, acteur):
+    with transaction.atomic():
+        e = Engin.objects.select_for_update().get(id=engin_id)
+        e.dossier, e.motif_refus, e.reconnu_le, e.reconnu_par = 'refuse', motif, None, None
+        e.save()
+        journaliser(acteur, 'engin_refuse', e, motif=motif)
+
+
+# --- Comptes créés par un autre compte --------------------------------------
+
+def _mot_de_passe_invalide(mot_de_passe):
+    try:
+        validate_password(mot_de_passe)
+    except ValidationError as erreur:
+        return ' '.join(erreur.messages)
+    return ''
+
+
+def _verifier_identite(prenom, nom, telephone, mot_de_passe):
+    """(telephone normalisé, erreurs) pour un compte créé par un autre."""
+    erreurs = {c: 'Champ obligatoire.' for c, v in (('prenom', prenom), ('nom', nom), ('mot_de_passe', mot_de_passe)) if not v}
+    normalise = normaliser_telephone(telephone)
+    if not (telephone or '').strip():
+        erreurs['telephone'] = 'Champ obligatoire.'
+    elif not normalise:
+        erreurs['telephone'] = 'Entrez au moins 9 chiffres, par exemple 820 000 011.'
+    elif telephone_deja_pris(normalise):
+        erreurs['telephone'] = 'Ce numéro a déjà un compte.'
+    if mot_de_passe and 'mot_de_passe' not in erreurs:
+        message = _mot_de_passe_invalide(mot_de_passe)
+        if message:
+            erreurs['mot_de_passe'] = message
+    return normalise, erreurs
+
+
+def creer_conducteur(engin_id, prenom, nom, telephone, mot_de_passe, proprietaire):
+    """Le propriétaire crée le compte du conducteur et l'affecte à son engin reconnu. Renvoie (conducteur, erreurs)."""
+    engin = Engin.objects.get(id=engin_id)
+    if engin.dossier != 'reconnu':
+        return None, {'general': 'L’engin doit d’abord être reconnu par le gestionnaire.'}
+    normalise, erreurs = _verifier_identite(prenom, nom, telephone, mot_de_passe)
+    if erreurs:
+        return None, erreurs
+    with transaction.atomic():
+        cond = Utilisateur.objects.create_user(normalise, mot_de_passe, prenom=prenom, nom=nom, role='conducteur',
+                                               district=engin.district, cree_par=proprietaire, doit_changer_mot_de_passe=True)
+        journaliser(proprietaire, 'creation_conducteur', cond)
+    resultat, erreur = affecter(engin_id, normalise, proprietaire)
+    if not resultat:
+        return None, {'general': erreur}
+    return resultat, {}
+
+
+def liste_conducteurs(proprietaire_id):
+    """Les conducteurs créés par ce propriétaire, avec l'engin qu'ils conduisent."""
+    en_cours = {a.conducteur_id: a.engin for a in _en_cours(Affectation.objects.all()).select_related('engin')}
+    return [{**personne(u), 'actif': u.is_active, 'doit_changer': u.doit_changer_mot_de_passe,
+             'engin': ({'id': en_cours[u.id].id, 'plaque': en_cours[u.id].plaque} if u.id in en_cours else None)}
+            for u in Utilisateur.objects.filter(role='conducteur', cree_par_id=proprietaire_id).order_by('prenom', 'nom')]
+
+
+def agir_sur_compte(auteur, cible_id, role, action, mot_de_passe=''):
+    """Réinitialiser le mot de passe, désactiver ou réactiver un compte que `auteur` a créé. Renvoie un message d'erreur ou ''."""
+    cible = Utilisateur.objects.filter(id=cible_id, role=role, cree_par_id=auteur.id).first()
+    if not cible:
+        return 'Compte introuvable.'
+    if action == 'reinitialiser':
+        message = _mot_de_passe_invalide(mot_de_passe) if mot_de_passe else 'Écrivez le nouveau mot de passe.'
+        if message:
+            return message
+        cible.set_password(mot_de_passe)
+        cible.doit_changer_mot_de_passe = True
+        cible.save()
+        journaliser(auteur, 'reinitialisation_mot_de_passe', cible)
+    elif action == 'desactiver':
+        cible.is_active = False
+        cible.save()
+        _en_cours(Affectation.objects.filter(conducteur=cible)).update(date_fin=aujourd_hui())
+        journaliser(auteur, 'compte_desactive', cible)
+    elif action == 'activer':
+        cible.is_active = True
+        cible.save()
+        journaliser(auteur, 'compte_active', cible)
+    else:
+        return 'Action inconnue.'
+    return ''
+
+
+# --- Agents de contrôle (créés par le gestionnaire) -------------------------
+
+SERVICES = ProfilAgent.SERVICES
+
+
+def creer_agent(donnees, gestionnaire):
+    """Renvoie (agent, erreurs)."""
+    normalise, erreurs = _verifier_identite(donnees['prenom'], donnees['nom'], donnees['telephone'], donnees['mot_de_passe'])
+    if not donnees['matricule']:
+        erreurs['matricule'] = 'Champ obligatoire.'
+    elif ProfilAgent.objects.filter(matricule=donnees['matricule']).exists():
+        erreurs['matricule'] = 'Ce matricule existe déjà.'
+    if donnees['service'] not in dict(SERVICES):
+        erreurs['service'] = 'Choisissez un service.'
+    if donnees['district'] not in DISTRICTS:
+        erreurs['district'] = 'Choisissez un district.'
+    if erreurs:
+        return None, erreurs
+    with transaction.atomic():
+        agent = Utilisateur.objects.create_user(normalise, donnees['mot_de_passe'], prenom=donnees['prenom'], nom=donnees['nom'],
+                                                role='agent', district=donnees['district'], cree_par=gestionnaire,
+                                                doit_changer_mot_de_passe=True)
+        ProfilAgent.objects.create(utilisateur=agent, matricule=donnees['matricule'], service=donnees['service'])
+        journaliser(gestionnaire, 'creation_agent', agent)
+    return agent, {}
+
+
+def liste_agents():
+    """Chaque agent avec son activité : scans, part de rouges, dernier scan."""
+    activite = {r['agent_id']: r for r in Controle.objects.filter(agent__isnull=False).values('agent_id').annotate(
+        total=Count('id'), rouges=Count('id', filter=Q(statut_constate__in=('rouge', 'inconnu'))))}
+    derniers = {}
+    for agent_id, quand in Controle.objects.filter(agent__isnull=False).order_by('scanne_le').values_list('agent_id', 'scanne_le'):
+        derniers[agent_id] = quand
+    lignes = []
+    for u in Utilisateur.objects.filter(role='agent').select_related('profil_agent').order_by('prenom', 'nom'):
+        a = activite.get(u.id, {'total': 0, 'rouges': 0})
+        p = getattr(u, 'profil_agent', None)
+        lignes.append({**personne(u), 'actif': u.is_active, 'doit_changer': u.doit_changer_mot_de_passe, 'district': u.district,
+                       'matricule': p.matricule if p else '', 'service': p.get_service_display() if p else '',
+                       'scans': a['total'], 'part_rouges': round(100 * a['rouges'] / a['total']) if a['total'] else 0,
+                       'dernier_scan': derniers.get(u.id)})
+    return lignes
+
+
+def agir_sur_agent(gestionnaire, agent_id, action, mot_de_passe=''):
+    """Le gestionnaire gère tous les agents, y compris ceux créés avant lui (démonstration)."""
+    agent = Utilisateur.objects.filter(id=agent_id, role='agent').first()
+    if not agent:
+        return 'Agent introuvable.'
+    if action == 'reinitialiser':
+        message = _mot_de_passe_invalide(mot_de_passe) if mot_de_passe else 'Écrivez le nouveau mot de passe.'
+        if message:
+            return message
+        agent.set_password(mot_de_passe)
+        agent.doit_changer_mot_de_passe = True
+        agent.save()
+        journaliser(gestionnaire, 'reinitialisation_mot_de_passe', agent)
+    elif action in ('desactiver', 'activer'):
+        agent.is_active = action == 'activer'
+        agent.save()
+        journaliser(gestionnaire, 'compte_active' if agent.is_active else 'compte_desactive', agent)
+    else:
+        return 'Action inconnue.'
+    return ''
+
+
+# --- Journal d'audit --------------------------------------------------------
+
+LIBELLES_ACTIONS = {
+    'creation_engin': 'Engin ajouté', 'depot_document': 'Document déposé', 'validation': 'Document validé',
+    'rejet': 'Document rejeté', 'engin_reconnu': 'Engin reconnu', 'engin_refuse': 'Dossier refusé',
+    'emission_certificat': 'QR émis', 'affectation': 'Conducteur affecté', 'creation_conducteur': 'Conducteur créé',
+    'creation_agent': 'Agent créé', 'reinitialisation_mot_de_passe': 'Mot de passe réinitialisé',
+    'compte_desactive': 'Compte désactivé', 'compte_active': 'Compte réactivé', 'ouverture_carte': 'Carte des scans ouverte',
+    'declaration_vol': 'Vol déclaré', 'retrait_vol': 'Déclaration de vol retirée',
+    'suspension': 'Engin suspendu', 'fin_suspension': 'Suspension levée', 'mot_de_passe_change': 'Mot de passe changé',
+}
+
+
+def journal(limite=200):
+    from comptes.models import JournalAudit
+    lignes = []
+    for j in JournalAudit.objects.select_related('acteur')[:limite]:
+        lignes.append({'quand': j.cree_le, 'acteur': j.acteur.nom_complet if j.acteur else 'Système',
+                       'role': j.acteur.get_role_display() if j.acteur else '',
+                       'action': LIBELLES_ACTIONS.get(j.action, j.action.replace('_', ' ').capitalize()),
+                       'objet': f'{j.objet_type} n°{j.objet_id}' if j.objet_type else '', 'details': j.details})
+    return lignes
