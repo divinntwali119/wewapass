@@ -5,7 +5,7 @@
   <div id="menu" class="sans-impression fixed inset-0 z-[1200] hidden lg:fixed lg:inset-y-auto lg:bottom-0 lg:left-0 lg:top-0 lg:z-40 lg:!block lg:w-64">
     <button type="button" data-menu class="absolute inset-0 bg-black/40 lg:hidden" aria-label="Fermer le menu"></button>
     <nav aria-label="Menu principal" class="absolute inset-y-0 left-0 flex w-72 max-w-[85%] flex-col gap-6 overflow-y-auto border-r border-line bg-surface px-3 py-4 lg:w-full lg:max-w-none lg:select-none">
-      <div class="px-2">{% include 'composants/marque.html' %}</div>
+      <div class="marque-entete px-2">{% include 'composants/marque.html' %}</div>
       <div class="px-2">
         <p class="text-sm font-semibold">{{ utilisateur }}</p>
         <p class="text-xs text-muted">{{ role }}</p>
@@ -15,14 +15,17 @@
           <li><a href="{{ e.url }}" {% if e.actif %}aria-current="page"{% endif %} class="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors {% if e.actif %}bg-subtle font-semibold text-fg{% else %}text-muted hover:bg-subtle hover:text-fg{% endif %}">{% icone e.icone %}{{ e.libelle }}</a></li>
         {% endfor %}
       </ul>
+      <form method="post" action="{% url 'deconnexion' %}" class="app-only mt-auto px-2">{% csrf_token %}<button class="btn-secondaire w-full">{% icone 'log-out' %}Se déconnecter</button></form>
     </nav>
   </div>
   <div class="flex min-h-screen min-w-0 flex-1 flex-col lg:ml-64">
-    <header class="sans-impression z-[1100] max-lg:sticky max-lg:top-0 lg:fixed lg:left-64 lg:right-0 lg:top-0 flex h-14 items-center gap-3 border-b border-line bg-surface px-4">
-      <button type="button" data-menu aria-expanded="false" aria-controls="menu" class="rounded-md p-2 text-muted hover:bg-subtle lg:hidden" aria-label="Ouvrir le menu">{% icone 'menu' %}</button>
-      <p class="min-w-0 flex-1 truncate text-sm font-semibold lg:font-normal lg:text-muted">{{ role }}</p>
+    <header class="barre-haut sans-impression z-[1100] max-lg:sticky max-lg:top-0 lg:fixed lg:left-64 lg:right-0 lg:top-0 flex h-14 items-center gap-3 border-b border-line bg-surface px-4">
+      <button type="button" data-menu aria-expanded="false" aria-controls="menu" class="site-only rounded-md p-2 text-muted hover:bg-subtle lg:hidden" aria-label="Ouvrir le menu">{% icone 'menu' %}</button>
+      <a href="{% url 'accueil' %}" class="app-only app-flex marque-app" aria-label="Wewa Pass">{% icone 'qr-code' 'size-7' %}<span><b>Wewa Pass</b><small>{{ role }}</small></span></a>
+      <p class="site-only min-w-0 flex-1 truncate text-sm font-semibold lg:font-normal lg:text-muted">{{ role }}</p>
+      <span class="app-only flex-1"></span>
       {% include 'composants/theme.html' %}
-      <form method="post" action="{% url 'deconnexion' %}">{% csrf_token %}<button class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-2 text-sm text-muted hover:bg-subtle hover:text-fg">{% icone 'log-out' %}<span class="hidden sm:inline">Se déconnecter</span></button></form>
+      <form method="post" action="{% url 'deconnexion' %}" class="site-only">{% csrf_token %}<button class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-2 text-sm text-muted hover:bg-subtle hover:text-fg">{% icone 'log-out' %}<span class="hidden sm:inline">Se déconnecter</span></button></form>
     </header>
     <main class="apparait mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:pt-20">
       {% include 'composants/messages.html' %}
@@ -30,4 +33,8 @@
     </main>
   </div>
 </div>
+<nav aria-label="Navigation de l’application" class="barre-onglets app-only app-flex sans-impression lg:!hidden">
+  {% for e in menu|slice:":4" %}<a href="{{ e.url }}" {% if e.actif %}aria-current="page"{% endif %}>{% icone e.icone %}<span>{{ e.court }}</span></a>{% endfor %}
+  <button type="button" data-menu aria-label="Plus">{% icone 'menu' %}<span>Plus</span></button>
+</nav>
 {% endblock %}

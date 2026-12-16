@@ -314,7 +314,7 @@ class Pwa(TestCase):
         self.assertEqual(r['Content-Type'], 'application/manifest+json')
         m = r.json()
         self.assertEqual(m['display'], 'standalone')
-        self.assertEqual(m['start_url'], '/')
+        self.assertEqual(m['start_url'], '/?source=pwa')
         self.assertTrue(any(i['sizes'] == '512x512' and i['purpose'] == 'maskable' for i in m['icons']))
 
     def test_service_worker_a_la_racine(self):
@@ -491,3 +491,25 @@ class Verrouillage(Base):
             self.client.post(reverse('connexion'), {'telephone': DEMO['agent'], 'mot_de_passe': 'faux'})
         r = self.client.post(reverse('connexion'), {'telephone': DEMO['agent'], 'mot_de_passe': MDP})
         self.assertContains(r, 'Trop d’essais')
+
+
+class AppInstallee(Base):
+    def test_l_app_installee_envoie_une_personne_connectee_dans_son_espace(self):
+        self.entrer('conducteur')
+        self.assertRedirects(self.client.get('/?source=pwa'), reverse('mon_statut'))
+        # Dans un navigateur (sans source=pwa), l'accueil reste le site.
+        self.assertEqual(self.client.get('/').status_code, 200)
+
+    def test_l_app_installee_garde_l_accueil_pour_les_visiteurs(self):
+        r = self.client.get('/?source=pwa')
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, 'app-accueil')
+
+    def test_barre_d_onglets_et_nom_de_l_application_dans_les_espaces(self):
+        for role, onglet in (('gestionnaire', 'Carte'), ('agent', 'Scanner'), ('conducteur', 'Statut'), ('proprietaire', 'Engins')):
+            self.entrer(role)
+            page = self.client.get(reverse({'gestionnaire': 'tableau', 'agent': 'scanner', 'conducteur': 'mon_statut',
+                                           'proprietaire': 'mes_engins'}[role]))
+            self.assertContains(page, 'barre-onglets')
+            self.assertContains(page, f'<span>{onglet}</span>')
+            self.assertContains(page, '<b>Wewa Pass</b>')

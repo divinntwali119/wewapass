@@ -1,8 +1,31 @@
 {% extends 'public/base_public.html' %}
 {% load static %}
 {% block titre %}Accueil{% endblock %}
-{% block entete_classes %}nuit{% endblock %}
+{% block entete_classes %}nuit site-only{% endblock %}
 {% block pleine_largeur %}
+<section class="app-only app-accueil">
+  <div class="app-accueil-haut">
+    {% icone 'qr-code' 'size-16' %}
+    <h1>Wewa Pass</h1>
+    <p>Les papiers de votre moto ou tricycle, derrière un seul QR.</p>
+  </div>
+  <div class="app-accueil-bas">
+    {% if user.is_authenticated %}
+      <a href="{{ espace }}" class="btn-principal">Ouvrir mon espace</a>
+    {% else %}
+      <a href="{% url 'connexion' %}" class="btn-principal">Se connecter</a>
+      <a href="{% url 'inscription' %}" class="btn-secondaire">Créer un compte propriétaire</a>
+      {% if mode_demo %}
+        <p class="app-accueil-demo">Voir la démonstration comme</p>
+        <div class="app-accueil-roles">
+          <a href="{% url 'demo' 'proprietaire' %}">Propriétaire</a><a href="{% url 'demo' 'conducteur' %}">Conducteur</a>
+          <a href="{% url 'demo' 'agent' %}">Agent</a><a href="{% url 'demo' 'gestionnaire' %}">Gestionnaire</a>
+        </div>
+      {% endif %}
+    {% endif %}
+  </div>
+</section>
+<div class="site-only">
 <section class="nuit hero">
   <div class="hero-image">
     <img src="{% static 'img/hero-1280.webp' %}" srcset="{% static 'img/hero-768.webp' %} 768w, {% static 'img/hero-1280.webp' %} 1280w" sizes="100vw" width="1280" height="720" alt="Une moto-taxi, un taxi jaune et un tricycle bleu sur un boulevard de Kinshasa, à la tombée de la nuit" fetchpriority="high">
@@ -209,4 +232,5 @@
     <a href="{% if mode_demo %}{% url 'demo' 'proprietaire' %}{% else %}{% url 'connexion' %}{% endif %}" class="btn mt-8 h-12 bg-white px-6 text-black hover:bg-white/85">Voir la démonstration</a>
   </div>
 </section>
+</div>
 {% endblock %}

@@ -90,12 +90,12 @@
     .hero-texte { @apply relative z-10 py-20; }
     .hero-badge { @apply bottom-8 right-8; }
   }
-  .btn { @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-md border border-transparent px-4 text-sm font-medium transition-colors; }
-  .btn-principal { @apply btn bg-fg text-page hover:bg-fg/85; }
-  .btn-secondaire { @apply btn border-line bg-surface text-fg hover:bg-subtle; }
-  .btn-danger { @apply btn border-rouge/40 bg-surface text-rouge hover:bg-rouge-soft; }
-  .carte { @apply rounded-lg border border-line bg-surface; }
-  .champ { @apply h-10 w-full rounded-md border border-line bg-surface px-3 text-sm text-fg placeholder:text-muted focus:border-fg focus:outline-none focus:ring-2 focus:ring-fg/20; }
+  .btn { @apply inline-flex h-11 select-none items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-transparent px-5 text-[15px] font-semibold transition duration-150 active:scale-[.98] disabled:pointer-events-none disabled:opacity-50; touch-action: manipulation; }
+  .btn-principal { @apply btn bg-fg text-page hover:bg-fg/90; }
+  .btn-secondaire { @apply btn bg-subtle text-fg hover:bg-fg/10; }
+  .btn-danger { @apply btn bg-rouge-soft text-rouge hover:bg-rouge/15; }
+  .carte { @apply rounded-2xl border border-line bg-surface; }
+  .champ { @apply h-11 w-full rounded-xl border border-transparent bg-subtle px-3.5 text-[15px] text-fg placeholder:text-muted transition focus:border-fg focus:bg-surface focus:outline-none focus:ring-2 focus:ring-fg/15; }
   textarea.champ { @apply h-auto min-h-24 py-2; }
   input[type='file'].champ { @apply h-auto py-2; }
   .champ[aria-invalid='true'] { @apply border-rouge; }
@@ -222,3 +222,57 @@ html { scroll-behavior: smooth; }
   .sans-impression { display: none !important; }
   * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
+
+
+/* ---------- Application installée (écran d'accueil du téléphone) ----------
+   Rien de ceci ne s'applique dans un navigateur : la classe `app` n'est posée que si le site est lancé comme une application. */
+.app-only { display: none; }
+.app .app-only { display: block; }
+.app .app-only.app-flex, .app .app-only.app-accueil { display: flex; }
+.app .site-only { display: none !important; }
+html.app { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
+.app body { -webkit-user-select: none; user-select: none; padding-top: env(safe-area-inset-top); }
+.app input, .app textarea, .app select { -webkit-user-select: text; user-select: text; }
+
+/* Barre du haut : le nom de l'application en grand, séparée du contenu par son fond et non par un trait. */
+.app .barre-haut { border-bottom-width: 0; height: 4rem; padding-inline: 1rem; }
+.app .marque-app { align-items: center; gap: .7rem; min-width: 0; }
+.app .marque-app svg { stroke-width: 1.5; }
+.app .marque-app span { display: flex; flex-direction: column; line-height: 1.05; }
+.app .marque-app b { font-family: Bricolage, Inter, system-ui, sans-serif; font-size: 1.6rem; font-weight: 800; letter-spacing: -.03em; }
+.app .marque-app small { margin-top: .15rem; font-size: .75rem; color: rgb(var(--muted)); }
+.app .marque-entete a { font-family: Bricolage, Inter, system-ui, sans-serif; font-size: 1.6rem; font-weight: 800; letter-spacing: -.03em; }
+.app .marque-entete a > span { background: none; color: inherit; width: auto; height: auto; }
+.app .marque-entete a svg { width: 1.75rem; height: 1.75rem; stroke-width: 1.5; }
+.app .entete { border-bottom-width: 0; }
+
+/* Sur grand écran, le nom de l'application est déjà dans la barre du haut : pas de second logo dans le menu latéral. */
+@media (min-width: 1024px) { .app #menu .marque-entete { display: none; } }
+
+/* Barre d'onglets en bas : icônes seules, sans cadre ; l'onglet actif se reconnaît à sa couleur et à son texte gras. */
+.barre-onglets { position: fixed; inset: auto 0 0 0; z-index: 1150; gap: .25rem; background: rgb(var(--surface));
+  padding: .4rem .5rem calc(.4rem + env(safe-area-inset-bottom)); }
+.barre-onglets a, .barre-onglets button { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: .25rem;
+  padding: .45rem .1rem; border-radius: .9rem; background: none; font-size: .6875rem; font-weight: 500; color: rgb(var(--muted));
+  transition: color .15s, transform .15s; touch-action: manipulation; }
+.barre-onglets a:active, .barre-onglets button:active { transform: scale(.94); }
+.barre-onglets svg { width: 1.6rem; height: 1.6rem; stroke-width: 1.5; }
+.barre-onglets span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.barre-onglets [aria-current='page'] { color: rgb(var(--fg)); font-weight: 700; }
+.app main { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
+@media (min-width: 1024px) { .app main { padding-bottom: 2rem; } }
+/* Dans l'application, les cartes se distinguent du fond par leur couleur, pas par un trait. */
+.app .carte { border-color: transparent; }
+
+/* Écran d'accueil de l'application. */
+.app-accueil { min-height: 100dvh; flex-direction: column; justify-content: space-between; gap: 2rem;
+  padding: 3rem 1.5rem calc(2rem + env(safe-area-inset-bottom)); background: rgb(var(--page)); }
+.app-accueil-haut { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.app-accueil-haut svg { stroke-width: 1.25; }
+.app-accueil-haut h1 { margin-top: 1.25rem; font-size: 3.25rem; font-weight: 800; line-height: 1; letter-spacing: -.04em; }
+.app-accueil-haut p { margin-top: .9rem; max-width: 18rem; font-size: 1.05rem; line-height: 1.45; color: rgb(var(--muted)); }
+.app-accueil-bas { display: flex; flex-direction: column; gap: .75rem; width: 100%; max-width: 26rem; margin-inline: auto; }
+.app-accueil-bas .btn-principal, .app-accueil-bas .btn-secondaire { height: 3.25rem; font-size: 1rem; border-radius: 1rem; }
+.app-accueil-demo { margin-top: 1rem; text-align: center; font-size: .8rem; color: rgb(var(--muted)); }
+.app-accueil-roles { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.app-accueil-roles a { display: flex; align-items: center; justify-content: center; height: 2.75rem; border-radius: .9rem; background: rgb(var(--subtle)); font-size: .875rem; font-weight: 600; }

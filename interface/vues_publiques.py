@@ -6,6 +6,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.http import Http404
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
@@ -42,6 +43,10 @@ SCENES = {
 
 
 def accueil(request):
+    # L'application installée démarre sur /?source=pwa : une personne déjà connectée arrive directement dans son espace.
+    espace = reverse(ACCUEIL[request.user.role]) if request.user.is_authenticated else ''
+    if espace and request.GET.get('source') == 'pwa':
+        return redirect(espace)
     # Trois engins de démonstration : un par réponse possible (s'ils existent dans la base).
     par_plaque = {e['plaque']: e for e in donnees.liste_engins() if e['plaque'] in PLAQUES_DEMO}
     controles = []
@@ -57,7 +62,7 @@ def accueil(request):
             'valides': [p for p in pieces if p['niveau'] == 'vert'],
             'problemes': [{**p, 'delai': _delai(p)} for p in pieces if p['niveau'] != 'vert'],
         })
-    return render(request, 'public/accueil.html', {'controles_demo': controles})
+    return render(request, 'public/accueil.html', {'controles_demo': controles, 'espace': espace})
 
 
 def _destination(request, role):
@@ -167,7 +172,7 @@ def manifeste(request):
     return JsonResponse({
         'name': 'Wewa Pass', 'short_name': 'Wewa Pass', 'lang': 'fr',
         'description': "Le dossier numérique des motos et tricycles de Kinshasa, avec un QR à scanner.",
-        'id': '/', 'start_url': '/', 'scope': '/', 'display': 'standalone',
+        'id': '/', 'start_url': '/?source=pwa', 'scope': '/', 'display': 'standalone',
         'background_color': '#141517', 'theme_color': '#141517', 'icons': icones,
         'shortcuts': [{'name': 'Scanner un QR', 'url': '/agent/', 'icons': icones[:1]}],
     }, content_type='application/manifest+json')

@@ -18,6 +18,11 @@ ESPACES = {
         ('agents', 'Agents de contrôle', 'users'), ('signalements', 'Signalements', 'flag'),
         ('journal', 'Journal', 'clipboard-list')]),
 }
+# Libellés courts de la barre d'onglets, en bas de l'application installée.
+COURT = {'mes_engins': 'Engins', 'ajouter_engin': 'Ajouter', 'conducteurs': 'Conducteurs', 'mon_statut': 'Statut',
+         'mes_controles': 'Contrôles', 'deposer_permis': 'Permis', 'signaler': 'Signaler', 'scanner': 'Scanner',
+         'historique': 'Mes scans', 'tableau': 'Accueil', 'carte': 'Carte', 'file_validation': 'Documents',
+         'engins': 'Engins', 'agents': 'Agents', 'signalements': 'Alertes', 'journal': 'Journal'}
 ROLE_ESPACE = {'proprietaire': 'proprietaire', 'conducteur': 'conducteur', 'agent': 'agent', 'gestionnaire': 'supervision'}
 
 
@@ -37,5 +42,5 @@ def menu(request):
     for nom, libelle, icone in liens:
         url = reverse(nom)
         actif = request.path == url or (url != racine and request.path.startswith(url))
-        entrees.append({'url': url, 'libelle': libelle, 'icone': icone, 'actif': actif})
+        entrees.append({'url': url, 'libelle': libelle, 'court': COURT.get(nom, libelle), 'icone': icone, 'actif': actif})
     return {**commun, 'menu': entrees, 'role': role, 'utilisateur': request.user.nom_complet}
