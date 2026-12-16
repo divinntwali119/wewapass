@@ -293,3 +293,27 @@ class Signature(Base):
         j = self.engin('1234 AB/01').certificat.jeton
         self.assertEqual(emission.verifier(j[:-3] + 'AAA')[1], 'inconnu')
         self.assertEqual(emission.verifier('')[1], 'inconnu')
+
+
+
+class Pwa(TestCase):
+    def test_manifeste_icones_et_installation(self):
+        r = self.client.get('/manifest.webmanifest')
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r['Content-Type'], 'application/manifest+json')
+        m = r.json()
+        self.assertEqual(m['display'], 'standalone')
+        self.assertEqual(m['start_url'], '/')
+        self.assertTrue(any(i['sizes'] == '512x512' and i['purpose'] == 'maskable' for i in m['icons']))
+
+    def test_service_worker_a_la_racine(self):
+        r = self.client.get('/sw.js')
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r['Service-Worker-Allowed'], '/')
+        self.assertIn('/hors-ligne/', r.content.decode())
+
+    def test_page_hors_ligne_et_balises_sur_l_accueil(self):
+        self.assertContains(self.client.get('/hors-ligne/'), 'Pas de connexion')
+        accueil = self.client.get('/').content.decode()
+        self.assertIn('rel="manifest"', accueil)
+        self.assertIn('apple-touch-icon', accueil)

@@ -11,6 +11,9 @@ urlpatterns = [
     path('demo/<str:role>/', vues_publiques.demo, name='demo'),
     path('gestion-interne/', admin.site.urls),
     path('v/<str:code>/', vues_publiques.verification, name='verification'),
+    path('manifest.webmanifest', vues_publiques.manifeste, name='manifeste'),
+    path('sw.js', vues_publiques.service_worker, name='service_worker'),
+    path('hors-ligne/', vues_publiques.hors_ligne, name='hors_ligne'),
 
     path('proprietaire/', vues_usagers.mes_engins, name='mes_engins'),
     path('proprietaire/ajouter/', vues_usagers.ajouter_engin, name='ajouter_engin'),

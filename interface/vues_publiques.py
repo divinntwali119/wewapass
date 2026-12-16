@@ -144,3 +144,35 @@ def verification(request, code):
     else:
         contexte = {'engin': None, 'revoque': etat == 'revoque'}
     return render(request, 'public/verification.html', contexte, status=200 if etat == 'ok' else 404)
+
+
+def manifeste(request):
+    """Manifeste PWA : nom, couleurs et icône QR de l'application installée."""
+    from django.http import JsonResponse
+    from django.templatetags.static import static
+    icones = [
+        {'src': static('pwa/icone-192.png'), 'sizes': '192x192', 'type': 'image/png', 'purpose': 'any'},
+        {'src': static('pwa/icone-512.png'), 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any'},
+        {'src': static('pwa/icone-maskable-512.png'), 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'},
+    ]
+    return JsonResponse({
+        'name': 'Wewa Pass', 'short_name': 'Wewa Pass', 'lang': 'fr',
+        'description': "Le dossier numérique des motos et tricycles de Kinshasa, avec un QR à scanner.",
+        'id': '/', 'start_url': '/', 'scope': '/', 'display': 'standalone',
+        'background_color': '#141517', 'theme_color': '#141517', 'icons': icones,
+        'shortcuts': [{'name': 'Scanner un QR', 'url': '/agent/', 'icons': icones[:1]}],
+    }, content_type='application/manifest+json')
+
+
+def service_worker(request):
+    """Servi à la racine (/sw.js) pour contrôler tout le site."""
+    from django.template.loader import render_to_string
+    from django.http import HttpResponse
+    reponse = HttpResponse(render_to_string('pwa/sw.js'), content_type='application/javascript')
+    reponse['Cache-Control'] = 'no-cache'
+    reponse['Service-Worker-Allowed'] = '/'
+    return reponse
+
+
+def hors_ligne(request):
+    return render(request, 'pwa/hors_ligne.html')

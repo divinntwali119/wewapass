@@ -22,3 +22,8 @@ document.addEventListener('click', (e) => {
     document.querySelectorAll('[data-ecran]').forEach((n) => { n.hidden = n.dataset.ecran !== choix.dataset.verdict; });
   }
 });
+
+// Application installable : le service worker garde seulement les fichiers statiques et la page « hors ligne ».
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {}); });
+}
