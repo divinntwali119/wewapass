@@ -54,7 +54,12 @@ TEMPLATES = [{
         'builtins': ['interface.templatetags.wewa'],
     },
 }]
-DATABASES = {'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': os.environ.get('DB_PATH', BASE_DIR / 'db.sqlite3')}}
+# En ligne (Render) : PostgreSQL via DATABASE_URL. En local : SQLite, comme avant.
+if os.environ.get('DATABASE_URL'):
+    import dj_database_url
+    DATABASES = {'default': dj_database_url.config(conn_max_age=600, conn_health_checks=True)}
+else:
+    DATABASES = {'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': os.environ.get('DB_PATH', BASE_DIR / 'db.sqlite3')}}
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': f'django.contrib.auth.password_validation.{n}'}
     for n in ('UserAttributeSimilarityValidator', 'MinimumLengthValidator', 'CommonPasswordValidator', 'NumericPasswordValidator')

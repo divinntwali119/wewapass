@@ -1,6 +1,14 @@
-# Déploiement sur Render avec Docker (Dockerfile à la racine).
-# Plan gratuit : la base SQLite et les fichiers déposés sont effacés à chaque redémarrage ; au démarrage,
-# les données de démonstration sont rechargées. Pour garder les données : plan payant avec un disque sur /data.
+# Déploiement sur Render avec Docker (Dockerfile à la racine) et une base PostgreSQL.
+# Les données (comptes, engins, documents, contrôles) sont dans PostgreSQL et survivent aux redémarrages.
+# Les fichiers déposés (photos, PDF) restent sur le disque du service : ils sont effacés à chaque redémarrage
+# tant qu'on n'ajoute pas un disque payant ou un stockage externe.
+# Plan gratuit de la base : elle expire après 30 jours (à vérifier sur Render) ; passer à un plan payant pour la garder.
+databases:
+  - name: wewa-pass-db
+    plan: free
+    databaseName: wewapass
+    user: wewapass
+
 services:
   - type: web
     name: wewa-pass
@@ -16,3 +24,7 @@ services:
         generateValue: true
       - key: CLE_SIGNATURE
         sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: wewa-pass-db
+          property: connectionString
