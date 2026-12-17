@@ -646,3 +646,12 @@ input[type='file'].champ::file-selector-button { height: 1.7rem; margin-right: .
 .auth-retour svg { stroke-width: 1.5; }
 .auth-form h1 { text-align: center; font-size: 1.15rem; letter-spacing: -.01em; }
 .auth-form p.text-sm { text-align: center; }
+
+/* Tirer pour recharger */
+html, body { overscroll-behavior-y: contain; }
+.ptr { position: fixed; top: var(--topbar-height, 3.25rem); left: 50%; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: rgb(var(--surface)); color: rgb(var(--muted)); display: grid; place-items: center; box-shadow: 0 4px 16px rgb(0 0 0 / .18); z-index: 1300; opacity: 0; transform: translate(-50%, -56px); pointer-events: none; }
+.ptr svg { width: 1.25rem; height: 1.25rem; }
+.ptr.is-ready { color: rgb(var(--fg)); }
+.ptr.is-spin svg { animation: ptr-spin .8s linear infinite; }
+@keyframes ptr-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ptr.is-spin svg { animation: none; } .ptr.is-spin { opacity: .7 !important; } }
